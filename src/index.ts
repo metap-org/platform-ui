@@ -1,6 +1,5 @@
 export * from "./admin/adminApi";
 export * from "./admin/userAdminApi";
-export * from "./admin/impersonation";
 export * from "./admin/CronJobsAdminPage";
 export * from "./admin/lowCodeControlPlane";
 export * from "./admin/LowCodeAuditFeed";
@@ -11,8 +10,6 @@ export * from "./admin/LowCodeMigrateToDedicatedTableButton";
 export * from "./admin/PoliciesAdminPage";
 export * from "./admin/tenantAdmin";
 export * from "./admin/TenantsAdminPage";
-export * from "./admin/PlatformTenantsPage";
-export * from "./admin/platformApi";
 export * from "./admin/UsersAdminPage";
 export * from "./admin/RolesAdminPage";
 export * from "./admin/roleAdminApi";
