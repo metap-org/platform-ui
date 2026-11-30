@@ -2,30 +2,13 @@ import { apiFetch } from "../api/client";
 import { useApiQuery } from "../api/useApiQuery";
 
 /**
- * The caller's own account (roadmap 113): `/me/*` on the token issuer; switching tenant and
- * changing the password are `/auth/*` because the server answers them with a new session cookie.
+ * The caller's own account: `/me/*` on the token issuer; changing the password is `/auth/*`
+ * because the server answers it with a new session cookie. A person belongs to one tenant, so
+ * there is nothing to switch (roadmap 128).
  */
 
-export type MyTenant = { tenantId: string; name: string | null; current: boolean };
-
-/** Every tenant the signed-in person can switch to, the current one flagged. */
-export function useMyTenants() {
-  return useApiQuery<{ tenants: MyTenant[] }, MyTenant[]>(
-    ["account", "myTenants"],
-    "/me/tenants",
-    (r) => r.tenants.map((t) => ({ ...t, name: t.name || null })),
-  );
-}
-
-/** Moves the session to another tenant of the same person, then reloads the app: every cached
- *  query belongs to the old tenant, and a full reload is the only way to be sure none survives. */
-export async function switchTenant(tenantId: string) {
-  await apiFetch("/auth/switch-tenant", { method: "POST", body: JSON.stringify({ tenantId }) });
-  window.location.assign("/");
-}
-
-/** Sets the caller's password. The server signs out every other session of the person (all
- *  tenants, all devices) and hands this one a fresh cookie. Rejects with `ApiError.code`
+/** Sets the caller's password. The server signs out every other session of the account (all
+ *  devices) and hands this one a fresh cookie. Rejects with `ApiError.code`
  *  `wrong_password` or `weak_password`. */
 export async function changePassword(currentPassword: string, newPassword: string) {
   await apiFetch("/auth/password", {

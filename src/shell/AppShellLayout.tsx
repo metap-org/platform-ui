@@ -19,7 +19,6 @@ import {
   DropdownMenuTrigger,
   IconButton,
   Input,
-  Select,
   Sheet,
   SheetContent,
   SheetTitle,
@@ -32,7 +31,7 @@ import {
   ToastProvider,
   toast,
 } from "@metap/ui";
-import { changePassword, switchTenant, tenantLabel, useMyTenants } from "../auth/accountApi";
+import { changePassword } from "../auth/accountApi";
 import { useAuth } from "../auth/AuthContext";
 import { useHasRole } from "../auth/Can";
 import { useEntityDenied, type EntityAccessAction } from "../auth/useEntityAccess";
@@ -43,39 +42,6 @@ import { LocaleSwitcher } from "../i18n/LocaleSwitcher";
 import { useNavigationAdapter } from "../navigation/NavigationContext";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { AppCommandPalette } from "./AppCommandPalette";
-
-/** Moves the session to another tenant of the signed-in person (roadmap 113). Rendered only for
- *  a person in more than one tenant. */
-function TenantSwitcher() {
-  const { t } = useTranslation();
-  const { data: tenants } = useMyTenants();
-  const current = tenants?.find((tenant) => tenant.current);
-
-  if (!tenants || tenants.length < 2) return null;
-
-  async function handleSelect(tenantId: string) {
-    if (tenantId === current?.tenantId) return;
-    try {
-      await switchTenant(tenantId);
-    } catch (error) {
-      const detail = error instanceof ApiError ? error.message : String(error);
-      toast(t("shell.switchFailed", { detail }), { variant: "destructive" });
-    }
-  }
-
-  return (
-    <Select
-      className="h-8 w-44 text-sm"
-      aria-label={t("shell.switchTenant")}
-      value={current?.tenantId}
-      options={tenants.map((tenant) => ({
-        value: tenant.tenantId,
-        label: tenantLabel(tenant, (id) => t("shell.unnamedTenant", { id })),
-      }))}
-      onValueChange={(value) => void handleSelect(value)}
-    />
-  );
-}
 
 const PASSWORD_ERROR_KEYS: Record<string, string> = {
   wrong_password: "shell.wrongPassword",
@@ -502,9 +468,6 @@ export function AppShellLayout({
               <div className="md:hidden">{brandLink(false)}</div>
             </div>
             <div className="flex items-center gap-2">
-              <div className="hidden md:block">
-                <TenantSwitcher />
-              </div>
               <AccountMenu
                 onLogout={() => void handleLogout()}
                 accountSecurityPath={accountSecurityPath}

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { apiFetch, ApiError } from "../api/client";
 import { useNavigationAdapter } from "../navigation/NavigationContext";
 import { useAuth } from "./AuthContext";
-import { tenantLabel, useSignupOpen } from "./accountApi";
+import { useSignupOpen } from "./accountApi";
 import { MfaCodeInput, MfaEnrollmentFlow } from "./MfaEnrollment";
 import {
   beginRequiredMfaSetup,
@@ -16,18 +16,13 @@ import {
 
 type ProvidersResponse = { data: { providers: string[] } };
 
-type TenantChoice = { tenantId: string; name: string | null };
-
-/** `POST /auth/login`'s body: a session (token); or — for a person in several tenants who has
- *  not picked one — the tenants to choose from; or, with no session yet, a second step: a code
+/** `POST /auth/login`'s body: a session (token); or, with no session yet, a second step: a code
  *  (`mfaRequired`) or enrolling an authenticator the tenant requires (`mfaSetupRequired`), both
  *  continued with `mfaToken`. */
 type LoginResponse = {
   data: {
     token?: string;
     tenantId?: string;
-    selectTenant?: boolean;
-    tenants?: TenantChoice[];
     mfaRequired?: boolean;
     mfaSetupRequired?: boolean;
     mfaToken?: string;
@@ -65,7 +60,6 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [oidcEnabled, setOidcEnabled] = useState(false);
-  const [choices, setChoices] = useState<TenantChoice[] | null>(null);
   const [secondStep, setSecondStep] = useState<SecondStep | null>(null);
   const [code, setCode] = useState("");
   const [useRecovery, setUseRecovery] = useState(false);
@@ -83,7 +77,6 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
 
   function backToCredentials(message: string | null = null) {
     setSecondStep(null);
-    setChoices(null);
     setCode("");
     setUseRecovery(false);
     setError(message);
@@ -139,10 +132,9 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
       .catch(() => setOidcEnabled(false));
   }, [tenantId]);
 
-  async function handleSubmit(chosenTenant?: string) {
+  async function handleSubmit() {
     setError(null);
     setSubmitting(true);
-    const loginTenant = chosenTenant ?? tenantId;
     try {
       // `POST /auth/login` sets the session cookie itself (`Set-Cookie`, `HttpOnly`) — this
       // response's own JSON body still carries a bearer token for non-browser callers, but this
@@ -153,17 +145,10 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
         body: JSON.stringify({
           email,
           password,
-          ...(loginTenant ? { tenantId: loginTenant } : {}),
+          ...(tenantId ? { tenantId } : {}),
         }),
       });
-      if (response.data.selectTenant) {
-        // Several tenants and none remembered: the person picks, then the same credentials are
-        // posted again with that tenant (the password never leaves this component's state).
-        setChoices(response.data.tenants ?? []);
-        return;
-      }
       if (response.data.mfaToken && (response.data.mfaRequired || response.data.mfaSetupRequired)) {
-        setChoices(null);
         setSecondStep({
           kind: response.data.mfaRequired ? "code" : "setup",
           mfaToken: response.data.mfaToken,
@@ -173,7 +158,6 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
       await finishSignIn();
     } catch (err) {
       if (err instanceof ApiError && err.code === "sso_required") {
-        setChoices(null);
         void lookUpSso();
       }
       const key = err instanceof ApiError ? LOGIN_ERROR_KEYS[err.code] : undefined;
@@ -241,42 +225,6 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
             {useRecovery ? t("login.useAuthenticator") : t("login.useRecoveryCode")}
           </Button>
           <Button variant="ghost" onClick={() => backToCredentials()}>
-            {t("login.back")}
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  if (choices) {
-    return (
-      <div className="mx-auto max-w-xs py-8">
-        <h2 className="mb-1 text-xl font-semibold text-foreground">{t("login.chooseTenant")}</h2>
-        <p className="mb-4 text-sm text-muted-foreground">{t("login.chooseTenantHint")}</p>
-        {error ? (
-          <Alert variant="destructive" className="mb-4">
-            {error}
-          </Alert>
-        ) : null}
-        <div className="flex flex-col gap-2">
-          {choices.map((choice) => (
-            <Button
-              key={choice.tenantId}
-              variant="outline"
-              className="justify-start"
-              disabled={submitting}
-              onClick={() => void handleSubmit(choice.tenantId)}
-            >
-              {tenantLabel(choice, (id) => t("shell.unnamedTenant", { id }))}
-            </Button>
-          ))}
-          <Button
-            variant="ghost"
-            onClick={() => {
-              setChoices(null);
-              setError(null);
-            }}
-          >
             {t("login.back")}
           </Button>
         </div>
