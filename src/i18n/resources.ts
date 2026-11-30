@@ -578,24 +578,6 @@ const en = {
     weakPassword: "Password must be at least 8 characters.",
     cancel: "Cancel",
   },
-  signup: {
-    link: "Create an account",
-    title: "Create your account",
-    intro: "Start with a workspace of your own. We email you a link to confirm the address.",
-    tenantName: "Workspace name",
-    displayName: "Your name (optional)",
-    email: "Email",
-    password: "Password",
-    submit: "Create account",
-    closed: "Self-service signup is not open here.",
-    captchaFailed: "Please complete the verification and try again.",
-    checkEmailTitle: "Check your email",
-    checkEmail:
-      "We sent a confirmation link to {{email}}. Open it to finish creating your account.",
-    verifyTitle: "Confirming your account",
-    verifying: "Creating your workspace...",
-    linkInvalid: "This link is invalid or has expired. Start again from the sign-up page.",
-  },
   platform: {
     tenantsTitle: "Tenants",
     tenantsDescription:
@@ -1750,25 +1732,6 @@ const vi = {
     wrongPassword: "Mật khẩu hiện tại không đúng.",
     weakPassword: "Mật khẩu phải có ít nhất 8 ký tự.",
     cancel: "Huỷ",
-  },
-  signup: {
-    link: "Tạo tài khoản",
-    title: "Tạo tài khoản",
-    intro:
-      "Bắt đầu với một workspace của riêng bạn. Chúng tôi gửi email có đường dẫn để xác nhận địa chỉ.",
-    tenantName: "Tên workspace",
-    displayName: "Tên của bạn (tuỳ chọn)",
-    email: "Email",
-    password: "Mật khẩu",
-    submit: "Tạo tài khoản",
-    closed: "Ở đây chưa mở đăng ký tự phục vụ.",
-    captchaFailed: "Vui lòng hoàn tất bước xác minh rồi thử lại.",
-    checkEmailTitle: "Kiểm tra email của bạn",
-    checkEmail:
-      "Chúng tôi đã gửi đường dẫn xác nhận đến {{email}}. Mở nó để hoàn tất tạo tài khoản.",
-    verifyTitle: "Đang xác nhận tài khoản",
-    verifying: "Đang tạo workspace của bạn...",
-    linkInvalid: "Đường dẫn không hợp lệ hoặc đã hết hạn. Hãy bắt đầu lại từ trang đăng ký.",
   },
   platform: {
     tenantsTitle: "Tenant",
