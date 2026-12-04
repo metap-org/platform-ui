@@ -1022,7 +1022,10 @@ export interface components {
         storage?: "native" | "column";
         system?: boolean;
         unique?: boolean;
-        /** @enum {string} */
+        /**
+         * @description Input control a generic form renders for this field (presentation only).
+         * @enum {string}
+         */
         widget?:
           | "switch"
           | "checkbox"
