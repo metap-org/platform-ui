@@ -4,211 +4,201 @@
  */
 
 export interface paths {
-  "/admin/config": {
+  "/api/{entity}": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /**
-     * Read is `AuthContext`, not `AdminContext`: every one of these keys shapes what the app looks
-     *     like or how long a session lasts for the user reading it, so an ordinary member seeing the
-     *     effective values is expected. Writing is admin-gated below.
-     * @description Any authenticated caller. The tenant comes from the token, never from the request, so there is no way to read another tenant's values. `overridden` distinguishes a value this tenant set from one inherited from the fleet default.
-     */
-    get: operations["list_tenant_config"];
+    /** List records of an entity */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Page size, 1-200 (default 30; a list view may cap it lower). */
+          limit?: number;
+          /** @description One sortable field, `-` prefix for descending (`-createdAt`). Default: the list view's, else `-createdAt`. */
+          sort?: string;
+          /** @description Keyset cursor from page.nextCursor; cannot be combined with offset. */
+          cursor?: string;
+          /** @description Rows to skip for numbered pages (max 100000). */
+          offset?: number;
+          /** @description true: also count every matching row into page.total. */
+          withTotal?: boolean;
+          /** @description Free text matched against the entity's searchable string/enum fields. */
+          search?: string;
+          /** @description List view name; its filters list the fields `field=value` may use. */
+          listView?: string;
+          /** @description Boolean query: AND/OR/NOT with parentheses, =, !=, >, >=, <, <=, ~ (contains), IN, IS EMPTY, ORDER BY. Use this for anything beyond `field=value`. */
+          jql?: string;
+          /** @description Comma-separated record ids (at most 200): those that exist and are readable, in one call. Other list parameters are ignored. */
+          ids?: string;
+          /** @description Comma-separated field names: keep only those in each record's data. Unknown name: 400. Default: every readable field. */
+          fields?: string;
+          /** @description Comma-separated reference fields to resolve into record.expanded (across services when the API gateway serves the call). */
+          expand?: string;
+          /** @description Any field named by the list view's filters, `?status=open`; an empty value means "unset". */
+          "{field}"?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Entity name, e.g. waf.zones (see /metadata/entities). */
+          entity: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description What the caller may do with the entity as a whole. */
+              capabilities?: Record<string, never>;
+              data?: components["schemas"]["Record"][];
+              page?: components["schemas"]["Page"];
+            };
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
     put?: never;
-    post?: never;
+    /** Create a record */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Entity name, e.g. waf.zones (see /metadata/entities). */
+          entity: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** @description Field values; the shape is the entity's metadata. */
+            data: {
+              [key: string]: unknown;
+            };
+            reason?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["Record"];
+            };
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
     delete?: never;
     options?: never;
     head?: never;
     patch?: never;
     trace?: never;
   };
-  "/admin/config/{key}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /** @description Requires the admin role. Rejects a platform-global or operator-tier key with 403 and an out-of-range value with 422. For a secret key the value is the plaintext credential: it is written to the deployment's secret backend and only a server-derived reference is stored, so it is write-only — no endpoint returns it afterwards. DELETE on a secret key revokes the credential rather than merely unlinking it. */
-    put: operations["set_tenant_config"];
-    post?: never;
-    /**
-     * Clears this tenant's override. The key then reads back the fleet default a platform admin set,
-     *     or the value declared in Rust if there is none — never `null`.
-     */
-    delete: operations["reset_tenant_config"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/cron-jobs": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["list_cron_jobs"];
-    put?: never;
-    post: operations["create_cron_job"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/cron-jobs/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["get_cron_job"];
-    put?: never;
-    post?: never;
-    delete: operations["delete_cron_job"];
-    options?: never;
-    head?: never;
-    patch: operations["update_cron_job"];
-    trace?: never;
-  };
-  "/admin/cron-jobs/{id}/runs": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["list_cron_job_runs"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/lowcode/audit": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Cross-entity counterpart to `list_audit_events` — "operational visibility" (Phase 11C,
-     *     `docs/roadmap.md`): the last deliverable of Phase C without its own admin API surface yet.
-     *     `?limit=N` (default 50, clamped to 200) — same "every list has a max limit" convention
-     *     `QueryPlanner` follows, applied here since this bypasses `QueryPlanner`/`records` entirely
-     *     (a fixed, non-metadata-driven table).
-     */
-    get: operations["list_recent_audit_events"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/lowcode/entities": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["list_entities"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/lowcode/entities/{name}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /**
-     * Toggles an entity's enabled flag and immediately rebuilds + swaps the live registry (same
-     *     as `publish`/`rollback`) so a disable takes effect without a restart — a disabled entity
-     *     disappears from `GET /metadata/entities` and `/api/:entity` starts 404ing on it right
-     *     away, and re-enabling brings it straight back with no republish needed.
-     */
-    patch: operations["set_enabled"];
-    trace?: never;
-  };
-  "/admin/lowcode/entities/{name}/audit": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * `docs/roadmap.md` Phase 11 Phase C's "audit log cho metadata" — who/when
-     *     draft-saved/published/rolled-back/enabled/disabled this entity, newest first.
-     */
-    get: operations["list_audit_events"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/lowcode/entities/{name}/draft": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["get_draft"];
-    put: operations["save_draft"];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/lowcode/entities/{name}/publish": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations["publish"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/lowcode/entities/{name}/publish/preview": {
+  "/api/{entity}/actions/{action}": {
     parameters: {
       query?: never;
       header?: never;
@@ -217,35 +207,94 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /**
-     * `docs/roadmap.md` Phase 11 Phase B's publish preview/validation report — runs the exact
-     *     checks `publish` would (shape, name-reservation, cross-reference) with no side effect, so
-     *     an operator can validate a draft before committing to a new published version.
-     */
-    post: operations["preview_publish"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/lowcode/entities/{name}/published": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    /** Run a declared entity-scope action */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Entity name, e.g. waf.zones (see /metadata/entities). */
+          entity: string;
+          /** @description Action name declared on the entity. */
+          action: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            input?: {
+              [key: string]: unknown;
+            };
+          };
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: unknown;
+            };
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
     };
-    get: operations["get_published"];
-    put?: never;
-    post?: never;
     delete?: never;
     options?: never;
     head?: never;
     patch?: never;
     trace?: never;
   };
-  "/admin/lowcode/entities/{name}/rollback": {
+  "/api/{entity}/aggregate": {
     parameters: {
       query?: never;
       header?: never;
@@ -254,56 +303,354 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    post: operations["rollback"];
+    /** Aggregate records (counts, sums, groups, time buckets) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Entity name, e.g. waf.zones (see /metadata/entities). */
+          entity: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            bucket?: string;
+            filters?: {
+              [key: string]: string;
+            };
+            groupBy?: string;
+            limit?: number;
+            metrics?: string[];
+            since?: string;
+            timeField?: string;
+            until?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: unknown;
+            };
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
     delete?: never;
     options?: never;
     head?: never;
     patch?: never;
     trace?: never;
   };
-  "/admin/lowcode/entities/{name}/versions": {
+  "/api/{entity}/{id}": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    get: operations["list_versions"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/lowcode/export": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    /** Get a record */
+    get: {
+      parameters: {
+        query?: {
+          /** @description As on the list. */
+          fields?: string;
+          /** @description As on the list. */
+          expand?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Entity name, e.g. waf.zones (see /metadata/entities). */
+          entity: string;
+          /** @description Record id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK (the record plus its capabilities) */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["Record"];
+            };
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
     };
-    /**
-     * Merge this into `metap_http::build_router`'s `extra_routes` argument to expose the
-     *     low-code admin API on a running server — never merged automatically by `metap-http` itself.
-     *     `docs/roadmap.md` Phase 11 Phase C's "import/export định nghĩa app" — portable snapshot of
-     *     published entity definitions, for moving a low-code app between deployments (definitions
-     *     are global to a deployment, not tenant-scoped — see this file's top doc comment — so this
-     *     is not a cross-tenant copy). `?entities=a,b,c` filters to those names, omitted exports
-     *     everything published; a requested name with no published version is reported under
-     *     `notFound` instead of erroring the whole request.
-     */
-    get: operations["export_entities"];
     put?: never;
     post?: never;
-    delete?: never;
+    /** Delete a record (optimistic lock on version) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Entity name, e.g. waf.zones (see /metadata/entities). */
+          entity: string;
+          /** @description Record id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            reason?: string;
+            version: number;
+          };
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["Record"];
+            };
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
     options?: never;
     head?: never;
-    patch?: never;
+    /** Update a record (optimistic lock on version) */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Entity name, e.g. waf.zones (see /metadata/entities). */
+          entity: string;
+          /** @description Record id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** @description Field values; the shape is the entity's metadata. */
+            data: {
+              [key: string]: unknown;
+            };
+            reason?: string;
+            version: number;
+          };
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: components["schemas"]["Record"];
+            };
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
     trace?: never;
   };
-  "/admin/lowcode/import": {
+  "/api/{entity}/{id}/actions/{action}": {
     parameters: {
       query?: never;
       header?: never;
@@ -312,39 +659,96 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /**
-     * The write side of import/export — writes each entity in the bundle as a *draft*
-     *     (`metap_lowcode::save_draft`, same shape validation an operator authoring through the admin
-     *     UI gets), never auto-publishes. Publishing stays a deliberate, per-entity next step through
-     *     the existing `POST .../publish` (with its full name-reservation/cross-reference/
-     *     migration-impact checks) — import intentionally doesn't bypass any of that. Best-effort like
-     *     `bulk_query_action` cron targets: one bad entity in the batch doesn't fail the rest, the
-     *     response reports each name's outcome individually.
-     */
-    post: operations["import_entities"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/policies": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    /** Run a declared record-scope action */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Entity name, e.g. waf.zones (see /metadata/entities). */
+          entity: string;
+          /** @description Record id. */
+          id: string;
+          /** @description Action name declared on the entity. */
+          action: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            input?: {
+              [key: string]: unknown;
+            };
+          };
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data?: unknown;
+            };
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
     };
-    get: operations["list_policies"];
-    put?: never;
-    post: operations["create_policy"];
     delete?: never;
     options?: never;
     head?: never;
     patch?: never;
     trace?: never;
   };
-  "/admin/policies/explain": {
+  "/api/{entity}/{id}/transitions/{action}": {
     parameters: {
       query?: never;
       header?: never;
@@ -353,255 +757,33 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /**
-     * The response body is `{"data": PolicyExplanation}` (`metap-permission`) — left undocumented
-     *     beyond the request shape, same fidelity the old hand-written `openapi_paths::admin_paths` had
-     *     for this route (no response schema either), since `PolicyExplanation`/`PolicyTraceEntry`
-     *     don't derive `ToSchema` and adding it is out of scope for this pass.
-     */
-    post: operations["explain_policy"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/policies/matrix": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /**
-     * The RBAC permission matrix's single save call — replaces every basic-shaped policy for
-     *     `body.entity` with exactly `body.grants` in one atomic transaction
-     *     (`PolicyStore::sync_basic_policies`), instead of the matrix firing one `POST`/`DELETE` per
-     *     checkbox click. Never touches an Advanced-tab policy (condition/field/record-subject/deny) —
-     *     see that trait method's doc comment for the exact boundary.
-     */
-    put: operations["sync_matrix_policies"];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/policies/seed-defaults": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Bulk-creates one context-subject, no-condition (pure RBAC) policy per action for `roles` on
-     *     `entity` — the ergonomic counterpart to `create_policy` now that `PermissionService` denies
-     *     by default when an entity/action has no policy at all (`docs/roadmap.md`'s permission-review
-     *     findings, 2026-08-21): a fresh entity or a fresh tenant used to just work for every role
-     *     until an operator restricted it; now an operator has to grant *something* before any
-     *     non-admin role can touch a new entity at all. One call here instead of up to 5 separate
-     *     `POST /admin/policies` calls. Idempotent per action in spirit but not in fact — calling this
-     *     twice with the same `entity`/`roles` creates duplicate policy rows (each still evaluates the
-     *     same OR-combined result, so it's harmless, just untidy); `DELETE /admin/policies/:id` is how
-     *     an operator cleans that up.
-     */
-    post: operations["seed_default_policies"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/policies/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete: operations["delete_policy"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/users": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["listAdminUsers"];
-    put?: never;
-    /**
-     * Provisions a new local-login user (`docs/roadmap.md` Phase 15) — the admin-driven
-     *     counterpart to `dev-tools create-user`'s dev-seeding path; both call
-     *     `metap_peripherals::create_user`, so the two can't diverge on how a password gets hashed.
-     * @description Runs the insert and every role assignment inside one `Router::begin(tenant_id)` transaction
-     *     (`docs/roadmap.md` Phase 16 gap, closed 2026-08-20) rather than one connection per call —
-     *     besides reaching the right physical database for a `DedicatedDb`-strategy tenant, this also
-     *     closes a pre-existing atomicity gap: a role assignment failing partway used to leave a user
-     *     row committed with only some of `body.roles` granted, with no way to tell which; now the
-     *     whole request commits or rolls back together.
-     */
-    post: operations["create_user"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/users/{userId}/context/invalidate": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Explicit invalidation for `AUTH_CONTEXT_ENTITY`'s cache
-     *     (`docs/features/03-organization-identity.md`) — an operator's second option alongside just
-     *     waiting out the TTL (`metap_http::cache::ContextAttributesCache`) after editing a user's
-     *     membership record (e.g. `departmentId`), so an org-scoped policy takes effect on that user's
-     *     very next request instead of up to `AUTH_CONTEXT_CACHE_TTL_SECONDS` later. No-op (still
-     *     `204`) if the cache had nothing for this user — invalidating something that was never cached,
-     *     or already expired, isn't an error.
-     */
-    post: operations["invalidate_context"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/users/{userId}/roles": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations["assign_role"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/users/{userId}/roles/{role}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete: operations["revoke_role"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/accounting.journal": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Journal Entry */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Journal Entry */
+    /** Move a record through a workflow transition */
     post: {
       parameters: {
         query?: never;
         header?: never;
-        path?: never;
+        path: {
+          /** @description Entity name, e.g. waf.zones (see /metadata/entities). */
+          entity: string;
+          /** @description Record id. */
+          id: string;
+          /** @description Transition action name. */
+          action: string;
+        };
         cookie?: never;
       };
-      requestBody?: {
+      requestBody: {
         content: {
           "application/json": {
+            /** @description Field values; the shape is the entity's metadata. */
             data?: {
-              account: string;
-              code: string;
-              creditAmount: number;
-              debitAmount: number;
-              description?: string;
-              /** Format: date */
-              entryDate: string;
-              referenceMovement?: string;
-              /** @enum {string} */
-              status?: "draft" | "posted" | "voided";
+              [key: string]: unknown;
             };
+            reason?: string;
+            version: number;
           };
         };
       };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/accounting.journal/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Journal Entry */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
       responses: {
         /** @description OK */
         200: {
@@ -610,4576 +792,57 @@ export interface paths {
           };
           content: {
             "application/json": {
-              data?: {
-                account: string;
-                code: string;
-                creditAmount: number;
-                debitAmount: number;
-                description?: string;
-                /** Format: date */
-                entryDate: string;
-                referenceMovement?: string;
-                /** @enum {string} */
-                status?: "draft" | "posted" | "voided";
-              };
+              data?: components["schemas"]["Record"];
             };
           };
         };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Journal Entry */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Journal Entry */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              account: string;
-              code: string;
-              creditAmount: number;
-              debitAmount: number;
-              description?: string;
-              /** Format: date */
-              entryDate: string;
-              referenceMovement?: string;
-              /** @enum {string} */
-              status?: "draft" | "posted" | "voided";
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/accounting.journal/{id}/transitions/{action}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Transition Journal Entry */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/crm.customers": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Customer */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Customer */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              code: string;
-              email?: string;
-              name: string;
-              phone?: string;
-              referredBy?: string;
-              /** @enum {string} */
-              status?: "draft" | "active" | "blocked";
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/crm.customers/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Customer */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        400: {
           headers: {
             [name: string]: unknown;
           };
           content: {
-            "application/json": {
-              data?: {
-                code: string;
-                email?: string;
-                name: string;
-                phone?: string;
-                referredBy?: string;
-                /** @enum {string} */
-                status?: "draft" | "active" | "blocked";
-              };
-            };
+            "application/json": components["schemas"]["Error"];
           };
         };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Customer */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Customer */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              code: string;
-              email?: string;
-              name: string;
-              phone?: string;
-              referredBy?: string;
-              /** @enum {string} */
-              status?: "draft" | "active" | "blocked";
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/crm.customers/{id}/transitions/{action}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Transition Customer */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/hr.departments": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Department */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Department */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/hr.departments/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Department */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        401: {
           headers: {
             [name: string]: unknown;
           };
           content: {
-            "application/json": {
-              data?: {
-                name: string;
-              };
-            };
+            "application/json": components["schemas"]["Error"];
           };
         };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Department */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Department */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/hr.employees": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Employee */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Employee */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              departmentId?: string;
-              locationId?: string;
-              managerId?: string;
-              name: string;
-              positionId?: string;
-              userId?: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/hr.employees/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Employee */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        403: {
           headers: {
             [name: string]: unknown;
           };
           content: {
-            "application/json": {
-              data?: {
-                departmentId?: string;
-                locationId?: string;
-                managerId?: string;
-                name: string;
-                positionId?: string;
-                userId?: string;
-              };
-            };
+            "application/json": components["schemas"]["Error"];
           };
         };
-        /** @description Not found */
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
         404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Employee */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Employee */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              departmentId?: string;
-              locationId?: string;
-              managerId?: string;
-              name: string;
-              positionId?: string;
-              userId?: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/hr.locations": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Location */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Location */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              address?: string;
-              name: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/hr.locations/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Location */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
           headers: {
             [name: string]: unknown;
           };
           content: {
-            "application/json": {
-              data?: {
-                address?: string;
-                name: string;
-              };
-            };
+            "application/json": components["schemas"]["Error"];
           };
         };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Location */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Location */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              address?: string;
-              name: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/hr.positions": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Position */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Position */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              title: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/hr.positions/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Position */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
+        /** @description Failure: {"error":{"code","message","fieldErrors","details"}} */
+        409: {
           headers: {
             [name: string]: unknown;
           };
           content: {
-            "application/json": {
-              data?: {
-                title: string;
-              };
-            };
+            "application/json": components["schemas"]["Error"];
           };
         };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Position */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Position */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              title: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/inventory.movements": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Inventory Movement */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Inventory Movement */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              code: string;
-              /** @enum {string} */
-              movementType: "in" | "out" | "transfer";
-              notes?: string;
-              quantity: number;
-              referenceOrder?: string;
-              /** @enum {string} */
-              status?:
-                "draft" | "pending_approval" | "approved" | "posted" | "reversed" | "rejected";
-              warehouse: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/inventory.movements/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Inventory Movement */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                code: string;
-                /** @enum {string} */
-                movementType: "in" | "out" | "transfer";
-                notes?: string;
-                quantity: number;
-                referenceOrder?: string;
-                /** @enum {string} */
-                status?:
-                  "draft" | "pending_approval" | "approved" | "posted" | "reversed" | "rejected";
-                warehouse: string;
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Inventory Movement */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Inventory Movement */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              code: string;
-              /** @enum {string} */
-              movementType: "in" | "out" | "transfer";
-              notes?: string;
-              quantity: number;
-              referenceOrder?: string;
-              /** @enum {string} */
-              status?:
-                "draft" | "pending_approval" | "approved" | "posted" | "reversed" | "rejected";
-              warehouse: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/inventory.movements/{id}/transitions/{action}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Transition Inventory Movement */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/sales.orders": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Sales Order */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Sales Order */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              code: string;
-              customer: string;
-              notes?: string;
-              /** Format: date */
-              orderDate: string;
-              /** @enum {string} */
-              status?: "draft" | "confirmed" | "shipped" | "cancelled";
-              totalAmount: number;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/sales.orders/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Sales Order */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                code: string;
-                customer: string;
-                notes?: string;
-                /** Format: date */
-                orderDate: string;
-                /** @enum {string} */
-                status?: "draft" | "confirmed" | "shipped" | "cancelled";
-                totalAmount: number;
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Sales Order */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Sales Order */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              code: string;
-              customer: string;
-              notes?: string;
-              /** Format: date */
-              orderDate: string;
-              /** @enum {string} */
-              status?: "draft" | "confirmed" | "shipped" | "cancelled";
-              totalAmount: number;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/sales.orders/{id}/transitions/{action}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Transition Sales Order */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/test.concurrent_publish_e8ecacd167754957b8785f417bdd54ad": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Test Entity */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/test.concurrent_publish_e8ecacd167754957b8785f417bdd54ad/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                name?: string;
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Test Entity */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Test Entity */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/test.cross_impact_dependent_8aaaf79d2d234d8aa2d841f4d0924652": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Test Entity */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              a_ref?: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/test.cross_impact_dependent_8aaaf79d2d234d8aa2d841f4d0924652/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                a_ref?: string;
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Test Entity */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Test Entity */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              a_ref?: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/test.cross_impact_target_598f56aa4fe54a809ebfe0ea5e0598a9": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Test Entity */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/test.cross_impact_target_598f56aa4fe54a809ebfe0ea5e0598a9/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                name?: string;
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Test Entity */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Test Entity */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/test.disable_toggle_f1b481adb74148faae0f8028c3d71192": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Test Entity */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/test.disable_toggle_f1b481adb74148faae0f8028c3d71192/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                name?: string;
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Test Entity */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Test Entity */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/test.export_all_a_4dc009e478eb4b9ead889f4464e6e803": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Test Entity */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/test.export_all_a_4dc009e478eb4b9ead889f4464e6e803/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                name?: string;
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Test Entity */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Test Entity */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/test.export_all_b_5faccab00da4480ebe8801966e586d0c": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Test Entity */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/test.export_all_b_5faccab00da4480ebe8801966e586d0c/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                name?: string;
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Test Entity */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Test Entity */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/test.export_filter_a_b8fe1eba6daa4c00a51e1b0464ee9907": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Test Entity */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/test.export_filter_a_b8fe1eba6daa4c00a51e1b0464ee9907/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                name?: string;
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Test Entity */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Test Entity */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/test.export_filter_b_812d14e8102d48bc93b75142a20f19ca": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Test Entity */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/test.export_filter_b_812d14e8102d48bc93b75142a20f19ca/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                name?: string;
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Test Entity */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Test Entity */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/test.impact_a6b8d11520a843518a44b968dcddebc0": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Test Entity */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              category?: string;
-              name?: string;
-              /** @enum {string} */
-              status?: "draft" | "active";
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/test.impact_a6b8d11520a843518a44b968dcddebc0/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                category?: string;
-                name?: string;
-                /** @enum {string} */
-                status?: "draft" | "active";
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Test Entity */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Test Entity */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              category?: string;
-              name?: string;
-              /** @enum {string} */
-              status?: "draft" | "active";
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/test.list_all_a_3f14a5af7be948d7a1c8cd852108d603": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Test Entity */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/test.list_all_a_3f14a5af7be948d7a1c8cd852108d603/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                name?: string;
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Test Entity */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Test Entity */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/test.list_all_b_c6c8ef4b8e6f4f14b2c64fb675bc933e": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Test Entity */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/test.list_all_b_c6c8ef4b8e6f4f14b2c64fb675bc933e/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                name?: string;
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Test Entity */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Test Entity */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/test.list_versions_54b48f3ea19b46adb3aa50fe0855a6b8": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Test Entity */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/test.list_versions_54b48f3ea19b46adb3aa50fe0855a6b8/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                name?: string;
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Test Entity */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Test Entity */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/test.orc_e2e_happy_9bed19e119394c87867357887d9844bb": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Orchestrator E2E */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Orchestrator E2E */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              title: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/test.orc_e2e_happy_9bed19e119394c87867357887d9844bb/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Orchestrator E2E */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                title: string;
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Orchestrator E2E */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Orchestrator E2E */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              title: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/test.preview_427a812e87bf4f34984fe397fd4c0848": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Test Entity */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/test.preview_427a812e87bf4f34984fe397fd4c0848/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                name?: string;
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Test Entity */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Test Entity */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/test.rollback_ok_a3880b1d65ae46359a19d1cd405f3f61": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Test Entity */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/test.rollback_ok_a3880b1d65ae46359a19d1cd405f3f61/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                name?: string;
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Test Entity */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Test Entity */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/test.rollback_unknown_d2a988826057443784b28148a44bf6f8": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Test Entity */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/test.rollback_unknown_d2a988826057443784b28148a44bf6f8/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                name?: string;
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Test Entity */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Test Entity */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/test.versioning_aa48caed3e584c0f9769d0a7b60199db": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Renamed */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Renamed */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/test.versioning_aa48caed3e584c0f9769d0a7b60199db/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Renamed */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                name?: string;
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Renamed */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Renamed */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              name?: string;
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/test.workflow_guard_818ef82974b74b0babe5e9fd2aebb547": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    /** Create Test Entity */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              email?: string;
-              name?: string;
-              /** @enum {string} */
-              status?: "draft" | "active";
-            };
-          };
-        };
-      };
-      responses: {
-        /** @description Created */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/test.workflow_guard_818ef82974b74b0babe5e9fd2aebb547/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get one Test Entity */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data?: {
-                email?: string;
-                name?: string;
-                /** @enum {string} */
-                status?: "draft" | "active";
-              };
-            };
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Delete Test Entity */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
       };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    /** Update Test Entity */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            data?: {
-              email?: string;
-              name?: string;
-              /** @enum {string} */
-              status?: "draft" | "active";
-            };
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/api/test.workflow_guard_818ef82974b74b0babe5e9fd2aebb547/{id}/transitions/{action}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Transition Test Entity */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            version?: number;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/{entity}/{record_id}/attachments": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["list_attachments"];
-    put?: never;
-    post: operations["upload_attachment"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/{entity}/{record_id}/attachments/{attachment_id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete: operations["delete_attachment"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/{entity}/{record_id}/attachments/{attachment_id}/download": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["download_attachment"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/{entity}/{record_id}/audit-events": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["list_record_audit_events"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/{entity}/{record_id}/workflow-events": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["list_workflow_events"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/auth/login": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations["login"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/auth/me": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["me"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/auth/oidc/{tenant_id}/callback": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Exchanges the IdP's callback code, JIT-provisions (or reuses) the local `users` row, mints
-     *     the exact same kind of session JWT local login does (`metap_peripherals::mint_jwt` — from
-     *     here on, an OIDC-authenticated session is indistinguishable from a local one to every other
-     *     route), and redirects the browser back to the tenant's configured frontend.
-     * @description The session cookies are set directly on this redirect response (2026-09-03) — superseding the
-     *     previous `#token=...` URL-fragment handoff (`@metap/platform-ui`'s `OidcCallbackPage`, before
-     *     it switched to reacting to auth status instead of reading a fragment). That approach existed
-     *     to keep the token out of server access logs and `Referer` headers, which a fragment achieves
-     *     but a `Set-Cookie` header achieves *more completely*: the token now never touches the URL at
-     *     all, not even transiently in the browser's address bar or history before client script could
-     *     scrub it. See `crate::cookies`'s doc comment for the cookies themselves.
-     */
-    get: operations["oidc_callback"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/auth/oidc/{tenant_id}/login": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Redirects the browser to the tenant's IdP. Stashes the CSRF token this generates (as the
-     *     cache key) alongside the nonce/PKCE verifier the callback needs — `openidconnect` embeds the
-     *     CSRF token as the `state` query param on the URL it returns, so the callback gets it back
-     *     automatically from the IdP redirect.
-     */
-    get: operations["oidc_login"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/auth/providers": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Public (no auth) — lets the frontend's login page decide which buttons to show (e.g. "Sign in
-     *     with SSO") for a given tenant without leaking any secret; `metap_auth::enabled_providers`
-     *     returns kinds only, never the `tenant_auth_configs.config` payload itself.
-     */
-    get: operations["list_providers"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/dashboards/me": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["get_my_dashboard"];
-    put: operations["save_my_dashboard"];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/dashboards/tenant-default": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["get_tenant_default_dashboard"];
-    put: operations["save_tenant_default_dashboard"];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/health": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
     };
-    get: operations["health"];
-    put?: never;
-    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -5307,517 +970,14 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/platform/config": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * `Operator` keys are absent from this listing entirely, not rendered as forbidden — an API that
-     *     cannot write them has no reason to disclose their values either.
-     * @description Requires the platform_admin role. Covers both the platformGlobal tier and the fleet default of each tenant tier key (level/tenantOverridable say which). Operator-tier keys are never listed.
-     */
-    get: operations["list_config"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/platform/config/{key}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /** @description Rejects an operator-tier key with 403 and an out-of-range value with 422. The response's appliesImmediately reports whether the change takes effect without a restart (false for the rate-limit keys, which are baked into a middleware layer at router-build time). */
-    put: operations["set_config"];
-    post?: never;
-    /**
-     * Clears an override so the key falls back to its declared default — distinct from setting it to
-     *     the default's current value, which would pin it against a future change to that default.
-     */
-    delete: operations["reset_config"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/platform/exit-impersonation": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Ends an impersonation session started by [`impersonate_tenant`] and restores the caller's own
-     *     platform-admin session. Deliberately **not** `PlatformAdminContext`-gated — by the time this
-     *     is called, the caller's token is scoped to the tenant it impersonated, not
-     *     `PLATFORM_TENANT_ID`, so it could never pass that gate. Plain `AuthContext` instead: the real
-     *     authorization check is "does `lowcode_impersonation_sessions` have an active row for exactly
-     *     this `(tenantId, userId)` pair" — a normal tenant user calling this by mistake simply has no
-     *     matching row and gets `403`, same outcome `PlatformAdminContext` would have produced, just
-     *     checked a different way for a caller that can no longer prove `platform_admin` any other way.
-     */
-    post: operations["exit_impersonation"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/platform/impersonation-status": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Whether the caller's *current* session is an impersonation started via [`impersonate_tenant`]
-     *     — the frontend's only way to know, since `GET /auth/me`'s `roles` shows the *target* tenant's
-     *     own roles (e.g. `["admin"]`) while impersonating, indistinguishable from a real tenant admin
-     *     by role/tenant alone. Plain `AuthContext`, same reasoning as [`exit_impersonation`].
-     */
-    get: operations["impersonation_status"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/platform/reconciler/wave-rollout": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * `docs/multi-tenant-platform-design.md` §6.4's canary → wave rollout, over HTTP — the missing
-     *     piece `docs/roadmap.md` Phase 44 left "cố ý chưa làm" (`metap_reconciler::orchestrator::advance_wave`
-     *     was Rust-only, no route). Platform-level, not tenant-scoped — `tenantIds` names arbitrary
-     *     tenants across the fleet, so this is `PlatformAdminContext`-gated like every other route in
-     *     this crate, not a per-tenant `AdminContext` one. Always runs against `state.pool` (the
-     *     platform's shared pool): `advance_wave` UPSERTs every tenant in one query against one
-     *     connection, matching the §6.4 scenario this backs — many `Schema`-strategy tenants sharing
-     *     `reconciler_entity_deployments` in that one database. A `DedicatedDb` tenant's own separate
-     *     copy of that table (see `reconciler-orchestrator`'s crate doc comment) isn't reachable from
-     *     here — put a `DedicatedDb` tenant through `dev-tools enqueue-reconcile` (or a future
-     *     per-tenant equivalent of this route) instead, one at a time.
-     */
-    post: operations["wave_rollout"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/platform/tenants": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["list_tenants"];
-    put?: never;
-    post: operations["provision_tenant"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/platform/tenants/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["get_tenant"];
-    put?: never;
-    post?: never;
-    /**
-     * Deprovisions a tenant (`docs/roadmap.md` Phase 16, 2026-08-21) — a one-way operation, unlike
-     *     suspend (see [`set_tenant_status`]'s doc comment and `TenantStatus::Deleted`'s doc comment
-     *     in `metap-control` for exactly what this does and, just as deliberately, does not do:
-     *     `Router::begin` refuses the tenant permanently with a 404 from here on, but no row in
-     *     `records`/`users`/... is touched and (for `DedicatedDb`) no physical database is dropped).
-     *     `204` on success; `404` if `id` doesn't match any `control.tenants` row, same convention as
-     *     `get_tenant`.
-     */
-    delete: operations["delete_tenant"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/platform/tenants/{id}/impersonate": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Starts a support/debug session as tenant `id`, without knowing that tenant's own credentials
-     *     (`docs/features/01-platform-admin-tenant-switcher.md`). `PlatformAdminContext`-gated like
-     *     every other route here — this is the *only* one of the pair still callable that way, since
-     *     once it succeeds the caller's own token is scoped to `id`, not `PLATFORM_TENANT_ID`, and can
-     *     no longer pass `PlatformAdminContext` at all (see [`exit_impersonation`]'s doc comment).
-     * @description Grants a **real** `user_roles` row (`metap_peripherals::assign_role`, routed through
-     *     `state.router.begin(id)` exactly like `../../../metap/crates/metap-http/src/routes/admin.rs`'s
-     *     own `assign_role` handler) rather than a bypass claim on the JWT — `AuthContext`'s live role
-     *     lookup never trusts anything *in* the token itself
-     *     (`../../../metap/crates/metap-http/src/auth.rs`'s doc comment), so a claim-based shortcut
-     *     here would be a real regression of that invariant, not a shortcut. `lowcode_impersonation_sessions`
-     *     records the grant so [`exit_impersonation`] and the reaper (`services/reconciler-orchestrator`)
-     *     can find it again — that table is never consulted by `AuthContext`, purely bookkeeping.
-     */
-    post: operations["impersonate_tenant"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/platform/tenants/{id}/status": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /**
-     * Suspend/resume a tenant. Enforcement already exists (`Router::begin` already rejects
-     *     `Suspended` with a 403 — see `PostgresTenantRegistry::set_status`'s doc comment); this only
-     *     writes the column that check reads, subject to `RegistryCache`'s existing 30s TTL.
-     *     Deliberately can't set `"deleted"` through this route — see [`delete_tenant`], a separate
-     *     one-way operation.
-     */
-    patch: operations["set_tenant_status"];
-    trace?: never;
-  };
-  "/preferences": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["get_preferences"];
-    put: operations["update_preferences"];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/public/config": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** @description Unauthenticated. Returns only keys declared public in the config registry (theme colour, logo, display name) — never any other key, at any tier. The tenant is resolved from the Host header; an unrecognised hostname returns the fleet-wide values rather than a 404, so this endpoint cannot be used to discover which hostnames belong to a tenant. */
-    get: operations["public_config"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/users": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["listTenantUsers"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
-    AssignRoleBody: {
-      role: string;
-    };
-    AssignRoleResponse: {
-      data: components["schemas"]["AssignedRoleDto"];
-    };
-    AssignedRoleDto: {
-      role: string;
-      /** Format: uuid */
-      userId: string;
-    };
-    AttachmentDto: {
-      contentType?: string | null;
-      /** Format: date-time */
-      createdAt: string;
-      entityName: string;
-      filename: string;
-      /** Format: uuid */
-      id: string;
-      key: string;
-      /** Format: uuid */
-      recordId: string;
-      /** Format: int64 */
-      size: number;
-    };
-    /**
-     * @description `Serialize`/`ToSchema` exist only so `metap-lowcode-http`'s OpenAPI docs can reference this
-     *     real type for its 2 audit-feed response shapes — the actual HTTP responses still build their
-     *     JSON by hand (`audit_event_to_json`, `metap-lowcode-http/src/routes/audit.rs`), field names
-     *     happen to already match this struct's own camelCase renaming exactly, so this is a doc-only
-     *     convenience, not a behavior change.
-     */
-    AuditEvent: {
-      action: string;
-      actorTenantId: string;
-      actorUserId?: string | null;
-      entityName: string;
-      /** Format: date-time */
-      occurredAt: string;
-      /** Format: int32 */
-      restoredFromVersion?: number | null;
-      /** Format: int32 */
-      versionNumber?: number | null;
-    };
-    AuditEventsResponse: {
-      data: components["schemas"]["AuditEvent"][];
-    };
-    /**
-     * @description See `EntityField.computed`'s doc comment. `expression` is a minimal string template, not a
-     *     general expression language — `"{firstName} {lastName}"` — each `{fieldName}` token is
-     *     replaced with that field's value from the record being written (empty string if absent/null),
-     *     evaluated by `metap_crud`'s `recompute_fields` after payload validation, before the write
-     *     lands. `depends_on` is redundant with the tokens `expression` actually references (kept
-     *     separate, not parsed out of `expression`, so `compiler::validate` can check it without writing
-     *     a template parser in the metadata crate) — `compiler::validate` requires every token in
-     *     `expression` to also be listed here.
-     */
-    ComputedSpec: {
-      dependsOn: string[];
-      expression: string;
-    };
-    ConfigItemDto: {
-      key: string;
-      level: string;
-      tenantOverridable: boolean;
-      value: unknown;
-    };
-    CreateCronJobBody: {
-      cronExpr?: string | null;
-      dispatchMode?: string;
-      enabled?: boolean;
-      /** Format: int32 */
-      maxAttempts?: number;
-      name: string;
-      /** Format: int32 */
-      retryBackoffSeconds?: number;
-      targetConfig: unknown;
-      targetType: string;
-      timezone?: string;
-      triggerConfig?: unknown;
-      triggerType?: string;
-    };
-    CreatePolicyBody: {
-      action: string;
-      condition?: unknown;
-      /**
-       * @description `"allow"` (default) or `"deny"` — see `PolicyEffect`'s doc comment (`metap-permission`)
-       *     for what `"deny"` actually does (overrides any matching `allow`, regardless of order).
-       */
-      effect?: string | null;
-      entity: string;
-      field?: string | null;
-      roles?: string[] | null;
-      subject?: string | null;
-    };
-    CreatePolicyResponse: {
-      data: components["schemas"]["PolicyDto"];
-    };
-    CreateUserBody: {
-      email: string;
-      password: string;
-      roles?: string[];
-    };
-    CreateUserResponse: {
-      data: components["schemas"]["CreatedUserDto"];
-    };
-    CreatedUserDto: {
-      email: string;
-      roles: string[];
-      /** Format: uuid */
-      userId: string;
-    };
-    CronJob: {
-      /** Format: date-time */
-      createdAt: string;
-      /** Format: uuid */
-      createdBy?: string | null;
-      cronExpr?: string | null;
-      dispatchMode: string;
-      enabled: boolean;
-      /** Format: uuid */
-      id: string;
-      /** Format: date-time */
-      lastRunAt?: string | null;
-      /** Format: int32 */
-      maxAttempts: number;
-      name: string;
-      /** Format: date-time */
-      nextRunAt?: string | null;
-      /** Format: int32 */
-      retryBackoffSeconds: number;
-      targetConfig: unknown;
-      targetType: string;
-      /** Format: uuid */
-      tenantId: string;
-      timezone: string;
-      triggerConfig?: unknown;
-      triggerType: string;
-      /** Format: date-time */
-      updatedAt: string;
-    };
-    CronJobResponse: {
-      data: components["schemas"]["CronJob"];
-    };
-    CronJobRun: {
-      /** Format: int32 */
-      attempt: number;
-      /** Format: date-time */
-      createdAt: string;
-      error?: string | null;
-      /** Format: date-time */
-      finishedAt?: string | null;
-      /** Format: uuid */
-      id: string;
-      /** Format: uuid */
-      jobId: string;
-      responseSummary?: unknown;
-      /** Format: date-time */
-      scheduledFor: string;
-      /** Format: date-time */
-      startedAt?: string | null;
-      status: string;
-      /** Format: uuid */
-      tenantId: string;
-    };
-    DashboardConfigDto: {
-      /** Format: uuid */
-      id: string;
-      layout: unknown;
-      /** Format: uuid */
-      ownerUserId?: string | null;
-      /** Format: date-time */
-      updatedAt: string;
-    };
-    DraftBody: {
-      fields?: components["schemas"]["EntityField"][];
-      label: string;
-      listViews?: components["schemas"]["EntityListView"][];
-      workflow?: null | components["schemas"]["EntityWorkflow"];
-    };
-    EntityField: {
-      computed?: null | components["schemas"]["ComputedSpec"];
-      enumValues?: string[] | null;
-      indexed?: boolean | null;
-      kind: components["schemas"]["FieldKind"];
-      label: string;
-      /** Format: double */
-      max?: number | null;
-      /** Format: int32 */
-      maxLength?: number | null;
-      /**
-       * Format: double
-       * @description Inclusive lower/upper bound, checked by `metap-crud::validate_payload` — only meaningful
-       *     on `Number`/`Money` fields (`compiler::validate` rejects it set on any other kind). `None`
-       *     means unbounded on that side.
-       */
-      min?: number | null;
-      /**
-       * Format: int32
-       * @description Inclusive bound on a `String` value's character count, checked by
-       *     `metap-crud::validate_payload` — only meaningful on `String` fields (`compiler::validate`
-       *     rejects it set on any other kind). `None` means unbounded on that side.
-       */
-      minLength?: number | null;
-      name: string;
-      refDisplayField?: string | null;
-      refEntity?: string | null;
-      required?: boolean | null;
-      /** @description "substring" (default) or "fts" — only meaningful when `searchable: true`. */
-      searchMode?: string | null;
-      searchable?: boolean | null;
-      sortable?: boolean | null;
-      storage?: null | components["schemas"]["FieldStorage"];
-      unique?: boolean | null;
-    };
-    EntityListView: {
-      defaultSort?: string | null;
-      fields: string[];
-      filters: string[];
-      label: string;
-      /** Format: int32 */
-      maxLimit: number;
-      name: string;
-      /**
-       * @description Subset of `fields` a caller may not hide from this list view's column-visibility toggle
-       *     (`@metap/platform-ui`'s `GeneratedList`, `docs/features/32-generated-list-column-visibility.md`)
-       *     — same "unchecked, must be a subset of `fields`" contract `filters` already has above, not
-       *     itself validated against `fields`. Empty (the default, including for every old low-code
-       *     definition predating this field — `#[serde(default)]`) means every column is hideable,
-       *     the exact pre-existing behavior. Deliberately independent of `EntityField.required`
-       *     (validation — "must have a value") rather than reusing it: a field can be required to fill
-       *     in but not important enough to always show in *this* view, and a nullable field (e.g.
-       *     `status`) is often exactly the one a caller wants pinned visible.
-       */
-      requiredFields?: string[];
-    };
-    EntityStatusDto: {
-      enabled: boolean;
-      name: string;
-      published: boolean;
-    };
     EntitySummary: {
       audit?: {
         enabled: boolean;
+        redactedFields?: string[];
       };
       fieldDisplayHints?: {
         enumTones?: {
@@ -5860,11 +1020,9 @@ export interface components {
         sortable?: boolean;
         /** @enum {string} */
         storage?: "native" | "column";
+        system?: boolean;
         unique?: boolean;
-        /**
-         * @description Input control a generic form renders for this field (presentation only).
-         * @enum {string}
-         */
+        /** @enum {string} */
         widget?:
           | "switch"
           | "checkbox"
@@ -5904,639 +1062,49 @@ export interface components {
           action: string;
           from: string;
           guard?: unknown;
+          guardMessage?: string;
           label: string;
           setFields?: Record<string, never>;
           to: string;
           validator?: unknown;
+          validatorMessage?: string;
         }[];
       };
     };
-    EntityWorkflow: {
-      initialState: string;
-      stateField: string;
-      terminalStates: string[];
-      transitions: components["schemas"]["WorkflowTransition"][];
-    };
-    ExitImpersonationDto: {
-      /** Format: uuid */
-      tenantId: string;
-    };
-    ExitImpersonationResponse: {
-      data: components["schemas"]["ExitImpersonationDto"];
-    };
-    ExplainBody: {
-      action: string;
-      entity: string;
-      field?: string | null;
-      record?: unknown;
-    };
-    ExportEntitiesDto: {
-      entities: components["schemas"]["ExportedEntityDto"][];
-      notFound: string[];
-    };
-    ExportEntitiesResponse: {
-      data: components["schemas"]["ExportEntitiesDto"];
-    };
-    ExportedEntityDto: {
-      definition: components["schemas"]["LowCodeEntityDefinition"];
-      name: string;
-    };
-    /** @enum {string} */
-    FieldKind:
-      | "id"
-      | "string"
-      | "number"
-      | "boolean"
-      | "date"
-      | "datetime"
-      | "money"
-      | "enum"
-      | "reference"
-      | "json";
-    /**
-     * @description Explicit override of the storage tier `resolve_field_storage_tier` would otherwise derive
-     *     from `indexed`/`sortable`/`unique`/`searchable` (`docs/multi-tenant-platform-design.md` §3.2,
-     *     `docs/features/04-table-per-entity.md` step 1). Metadata only today — the shared `records`
-     *     JSONB table (`crates/metap-crud`) does not yet consult this; it exists so a future
-     *     per-entity reconciler has "where should this field live" as input without re-deriving the
-     *     rule. `None` (the common case) means "derive from flags".
-     * @enum {string}
-     */
-    FieldStorage: "native" | "column";
-    GetDashboardResponse: {
-      data?: null | components["schemas"]["DashboardConfigDto"];
-    };
-    GetDraftResponse: {
-      data: components["schemas"]["LowCodeEntityDefinition"];
-    };
-    GetPreferencesResponse: {
-      data: components["schemas"]["PreferencesDto"];
-    };
-    GetPublishedResponse: {
-      data: components["schemas"]["PublishedVersion"];
-    };
-    GetTenantResponse: {
-      data: components["schemas"]["TenantRoutingDto"];
-    };
-    HealthChecks: {
-      database: boolean;
-    };
-    HealthResponse: {
-      checks: components["schemas"]["HealthChecks"];
-      /** @example ok */
-      status: string;
-    };
-    /** @enum {string} */
-    ImpactKind:
-      | "fieldRemoved"
-      | "fieldKindChanged"
-      | "fieldMadeRequired"
-      | "fieldMadeUnique"
-      | "enumValueRemoved"
-      | "referencedByOtherEntity";
-    ImpactWarning: {
-      field: string;
-      kind: components["schemas"]["ImpactKind"];
-      message: string;
-    };
-    ImpersonateDto: {
-      /** Format: int64 */
-      expiresInSeconds: number;
-      /** Format: uuid */
-      tenantId: string;
-    };
-    ImpersonateResponse: {
-      data: components["schemas"]["ImpersonateDto"];
-    };
-    /**
-     * @description The real handler emits one of 2 flat shapes (`{"impersonating": true, "expiresAt": "..."}` or
-     *     `{"impersonating": false}`) — not a serde-tagged enum, since the discriminator is a JSON
-     *     *boolean*, and serde's internally-tagged representation can only tag on a string value. A
-     *     tagged enum here would have documented `impersonating` as the *string* `"true"`/`"false"`,
-     *     not the boolean the handler actually writes.
-     */
-    ImpersonationStatusDto: {
-      /** Format: date-time */
-      expiresAt?: string | null;
-      impersonating: boolean;
-    };
-    ImpersonationStatusResponse: {
-      data: components["schemas"]["ImpersonationStatusDto"];
-    };
-    ImportBody: {
-      entities: components["schemas"]["ImportEntity"][];
-    };
-    ImportEntitiesDto: {
-      failed: components["schemas"]["ImportFailureDto"][];
-      imported: string[];
-    };
-    ImportEntitiesResponse: {
-      data: components["schemas"]["ImportEntitiesDto"];
-    };
-    ImportEntity: {
-      definition: components["schemas"]["LowCodeEntityDefinition"];
-      name: string;
-    };
-    ImportFailureDto: {
-      error: string;
-      name: string;
-    };
-    ListAdminUsersResponse: {
-      data: components["schemas"]["UserRolesDto"][];
-    };
-    ListAttachmentsResponse: {
-      data: components["schemas"]["AttachmentDto"][];
-    };
-    ListConfigResponse: {
-      data: components["schemas"]["ConfigItemDto"][];
-    };
-    ListCronJobRunsResponse: {
-      data: components["schemas"]["CronJobRun"][];
-    };
-    ListCronJobsResponse: {
-      data: components["schemas"]["CronJob"][];
-    };
-    ListEntitiesData: {
-      entities: components["schemas"]["EntityStatusDto"][];
-    };
-    ListEntitiesResponse: {
-      data: components["schemas"]["ListEntitiesData"];
-    };
-    ListPoliciesResponse: {
-      data: components["schemas"]["PolicyDto"][];
-    };
-    ListTenantConfigResponse: {
-      data: components["schemas"]["TenantConfigItemDto"][];
-    };
-    ListTenantsResponse: {
-      data: components["schemas"]["TenantSummaryDto"][];
-    };
-    ListUsersResponse: {
-      data: components["schemas"]["UserSummaryDto"][];
-    };
-    ListVersionsResponse: {
-      data: components["schemas"]["VersionSummary"][];
-    };
-    LoginBody: {
-      email: string;
-      password: string;
-      /**
-       * Format: uuid
-       * @description Optional (`docs/roadmap.md` Phase 16 gap, closed 2026-08-20) — when the caller knows
-       *     which tenant it's logging into, this routes credential verification through
-       *     `Router::begin(tenantId)`, required for a `DedicatedDb`-strategy tenant whose `users`
-       *     table lives only in that tenant's own database, never in the shared control-plane pool
-       *     the omitted-field path below still checks by email alone. Omitting it keeps today's
-       *     behavior unchanged (global-by-email lookup against the shared pool) — the right default
-       *     for `Schema`-strategy tenants, which currently all share one physical `public` schema
-       *     anyway (`docs/roadmap.md` Phase 16: "schema/trial vẫn ghim public, chưa có isolation
-       *     thật"), so email is already the only practical lookup key for them.
-       */
-      tenantId?: string | null;
-    };
-    LoginDto: {
-      token: string;
-    };
-    LoginResponse: {
-      data: components["schemas"]["LoginDto"];
-    };
-    LowCodeEntityDefinition: {
-      fields: components["schemas"]["EntityField"][];
-      label: string;
-      listViews?: components["schemas"]["EntityListView"][];
-      name: string;
-      workflow?: null | components["schemas"]["EntityWorkflow"];
-    };
-    MatrixGrant: {
-      action: string;
-      /** @description `None` = the matrix's pinned "Everyone" row (an open, `roles IS NULL` policy). */
-      role?: string | null;
-    };
-    /**
-     * @description Identity + roles for the caller's own token — the frontend's only way to know "am I an
-     *     admin" for UI gating, since roles are deliberately never encoded on the JWT itself (see
-     *     `crate::auth`'s doc comment): they're looked up fresh here the same way every other
-     *     `AuthContext` route does.
-     *
-     *     `email` is looked up here too (2026-09-03) rather than left for the caller to resolve. The JWT
-     *     carries only `sub`, so a frontend wanting to show "who am I" previously had to fetch the whole
-     *     tenant user list and search it — see `metap_peripherals::find_user_by_id`'s doc comment. It is
-     *     deliberately **additive and best-effort**: any failure resolving it (router unavailable, no
-     *     matching row, a token whose `sub` isn't a real user) yields `null` and the identity/roles
-     *     payload is returned unchanged, because those are what every caller actually gates on.
-     */
-    MeDto: {
-      email?: string | null;
-      roles: string[];
-      tenantId: string;
-      userId?: string | null;
-    };
-    MeResponse: {
-      data: components["schemas"]["MeDto"];
-    };
-    PolicyDto: {
-      action: string;
-      condition?: unknown;
-      /** Format: uuid */
-      createdBy?: string | null;
-      effect: string;
-      entity: string;
-      field?: string | null;
-      /** Format: uuid */
-      id: string;
-      roles?: string[] | null;
-      subject: string;
-      /** Format: uuid */
-      tenantId: string;
-    };
-    PreferencesDto: {
-      locale: string;
-    };
-    PreviewPublishDto: {
-      impact: components["schemas"]["ImpactWarning"][];
-      valid: boolean;
-      /** Format: int32 */
-      wouldBeVersion: number;
-    };
-    PreviewPublishResponse: {
-      data: components["schemas"]["PreviewPublishDto"];
-    };
-    ProvidersDto: {
-      providers: string[];
-    };
-    ProvidersResponse: {
-      data: components["schemas"]["ProvidersDto"];
-    };
-    ProvisionTenantBody: {
-      adminEmail: string;
-      adminPassword: string;
-      /**
-       * @description Required (and only meaningful) when `strategy == "dedicated_db"` — the connection
-       *     string this function migrates and creates the admin user on. The caller is responsible
-       *     for actually setting `dsnSecretRef=<this value>` in the serving process's environment
-       *     before the tenant is routed to; provisioning only writes the registry row.
-       */
-      dedicatedDatabaseUrl?: string | null;
-      /**
-       * @description Required (and only meaningful) when `strategy == "dedicated_db"` — the env var name
-       *     `Router`'s `EnvStore` will look up to resolve this tenant's DSN.
-       */
-      dsnSecretRef?: string | null;
-      /**
-       * @description `"schema"` (trial) or `"dedicated_db"` (paid) — see
-       *     `metap_control::provision_schema_tenant`/`provision_dedicated_db_tenant`'s doc comments
-       *     for what each actually does. `"schema"` still pins `schema_name` to `"public"` — no
-       *     real per-tenant schema isolation yet (`docs/roadmap.md` Phase 16).
-       */
-      strategy: string;
-      /** Format: uuid */
-      tenantId: string;
-    };
-    ProvisionTenantResponse: {
-      data: components["schemas"]["ProvisionedTenantDto"];
-    };
-    ProvisionedTenantDto: {
-      /** Format: uuid */
-      adminUserId: string;
-      /** Format: uuid */
-      tenantId: string;
-    };
-    PublicConfigItemDto: {
-      key: string;
-      value: unknown;
-    };
-    PublicConfigResponse: {
-      data: components["schemas"]["PublicConfigItemDto"][];
-    };
-    /**
-     * @description `Serialize`/`ToSchema` exist only for `metap-lowcode-http`'s OpenAPI docs to reference —
-     *     `routes/publish.rs`'s `get_published` still builds its response JSON by hand, field names
-     *     happen to already match this struct's own camelCase renaming exactly.
-     */
-    PublishedVersion: {
-      definition: components["schemas"]["LowCodeEntityDefinition"];
-      /** Format: date-time */
-      publishedAt: string;
-      /** Format: int32 */
-      restoredFromVersion?: number | null;
-      /** Format: int32 */
-      versionNumber: number;
-    };
-    RollbackBody: {
-      /** Format: int32 */
-      toVersionNumber: number;
-    };
-    SaveDashboardResponse: {
-      data: components["schemas"]["DashboardConfigDto"];
-    };
-    SaveDraftResponse: {
-      data: components["schemas"]["LowCodeEntityDefinition"];
-    };
-    SaveLayoutBody: {
-      layout: unknown;
-    };
-    SeedDefaultPoliciesBody: {
-      /**
-       * @description Defaults to all 5 known actions when omitted/empty — the common "grant this role
-       *     everything on this entity" case right after onboarding it.
-       */
-      actions?: string[];
-      entity: string;
-      roles: string[];
-    };
-    SeedDefaultPoliciesResponse: {
-      data: components["schemas"]["PolicyDto"][];
-    };
-    SetConfigBody: {
-      value: unknown;
-    };
-    SetConfigDto: {
-      appliesImmediately: boolean;
-      key: string;
-      value: unknown;
-    };
-    SetConfigResponse: {
-      data: components["schemas"]["SetConfigDto"];
-    };
-    SetEnabledBody: {
-      enabled: boolean;
-    };
-    SetEnabledDto: {
-      enabled: boolean;
-      name: string;
-    };
-    SetEnabledResponse: {
-      data: components["schemas"]["SetEnabledDto"];
-    };
-    SetTenantConfigDto: {
-      key: string;
-      overridden: boolean;
-      value: unknown;
-    };
-    SetTenantConfigResponse: {
-      data: components["schemas"]["SetTenantConfigDto"];
-    };
-    SetTenantStatusBody: {
-      /**
-       * @description Deliberately narrower than the full `control.tenants.status` domain
-       *     (`Provisioning`/`Migrating`/`Expired` are set by flows that don't exist yet — this
-       *     endpoint is only for an operator flipping a tenant between active and suspended).
-       */
-      status: string;
-    };
-    SetTenantStatusDto: {
-      /** Format: uuid */
-      id: string;
-      status: string;
-    };
-    SetTenantStatusResponse: {
-      data: components["schemas"]["SetTenantStatusDto"];
-    };
-    SyncMatrixBody: {
-      entity: string;
-      /**
-       * @description The complete desired set of `(role, action)` grants for this entity — anything not
-       *     listed here is removed. See `PermissionService::sync_basic_policies`'s doc comment.
-       */
-      grants: components["schemas"]["MatrixGrant"][];
-    };
-    SyncMatrixResponse: {
-      data: components["schemas"]["PolicyDto"][];
-    };
-    TenantConfigItemDto: {
-      key: string;
-      level: string;
-      overridden: boolean;
-      public: boolean;
-      value: unknown;
-    };
-    TenantRoutingDto: {
-      /** Format: uuid */
-      id: string;
-      status: string;
-      strategy: components["schemas"]["TenantStrategyDto"];
-    };
-    TenantStrategyDto:
-      | {
-          schemaName: string;
-          /** @enum {string} */
-          type: "schema";
-        }
-      | {
-          dsnSecretRef: string;
-          /** @enum {string} */
-          type: "dedicated_db";
+    Error: {
+      error?: {
+        code: string;
+        details?: unknown;
+        fieldErrors?: {
+          [key: string]: string[];
         };
-    TenantSummaryDto: {
+        message: string;
+      };
+    };
+    Page: {
+      limit?: number;
+      nextCursor?: string | null;
+      offset?: number;
+      total?: number;
+    };
+    Record: {
+      code?: string | null;
       /** Format: date-time */
-      createdAt: string;
-      /** Format: uuid */
-      id: string;
-      status: string;
-      strategy: components["schemas"]["TenantStrategyDto"];
-      tier: string;
-      /** Format: date-time */
-      trialExpiresAt?: string | null;
-    };
-    UpdateCronJobBody: {
-      cronExpr?: string | null;
-      dispatchMode?: string | null;
-      enabled?: boolean | null;
-      /** Format: int32 */
-      maxAttempts?: number | null;
-      name?: string | null;
-      /** Format: int32 */
-      retryBackoffSeconds?: number | null;
-      targetConfig?: unknown;
-      targetType?: string | null;
-      timezone?: string | null;
-      triggerConfig?: unknown;
-      triggerType?: string | null;
-    };
-    UpdatePreferencesBody: {
-      locale: string;
-    };
-    /**
-     * @description Never actually constructed — the real extractor is `axum::extract::Multipart`, which has no
-     *     `ToSchema` of its own; this only documents the multipart shape (single `file` field).
-     */
-    UploadAttachmentForm: {
-      /** Format: binary */
-      file: string;
-    };
-    UploadAttachmentResponse: {
-      data: components["schemas"]["AttachmentDto"];
-    };
-    UserRolesDto: {
-      roles: string[];
-      /** Format: uuid */
-      userId: string;
-    };
-    UserSummaryDto: {
-      email: string;
-      /** Format: uuid */
-      id: string;
-    };
-    VersionNumberDto: {
-      /** Format: int32 */
-      versionNumber: number;
-    };
-    VersionNumberResponse: {
-      data: components["schemas"]["VersionNumberDto"];
-    };
-    /** @description Same doc-only reasoning as `PublishedVersion` above — `routes/publish.rs`'s `list_versions`. */
-    VersionSummary: {
-      /** Format: date-time */
-      publishedAt: string;
-      /** Format: int32 */
-      restoredFromVersion?: number | null;
-      /** Format: int32 */
-      versionNumber: number;
-    };
-    WaveRolloutBody: {
-      entityName: string;
-      /**
-       * Format: int32
-       * @description Halts (does not advance) if the previous wave's blocked rate exceeds this
-       */
-      maxErrorRatePercent: number;
-      /** Format: int64 */
-      packVersion: number;
-      tenantIds: string[];
-      /**
-       * Format: int32
-       * @description 0 = canary, 1 = 5%, 2 = 25%, 3+ = 100%
-       */
-      wave: number;
-    };
-    WaveRolloutDto:
-      | {
-          /** @enum {string} */
-          decision: "advanced";
-          tenantsInWave: number;
-        }
-      | {
-          /** @enum {string} */
-          decision: "halted";
-          /** Format: int32 */
-          errorRatePercent: number;
-        };
-    WaveRolloutResponse: {
-      data: components["schemas"]["WaveRolloutDto"];
-    };
-    RecordAuditEventsResponse: {
-      data: components["schemas"]["AuditTrailEntryRow"][];
-    };
-    /**
-     * @description One row read back from `metadata.audit_trail_entries` — the read side of
-     *     `AuditTrailStore::record`'s write. Kept as its own type rather than reusing `AuditEntry`
-     *     itself: a write never needs the row's own `id` (Postgres assigns it via `DEFAULT
-     *     gen_random_uuid()`, see `postgres_store.rs`'s `INSERT`), so a caller building an `AuditEntry`
-     *     to write would have nothing to put there — same split `metap-workflow` already draws between
-     *     its own write path (plain function args) and `WorkflowEvent` (its dedicated read-side row
-     *     type). `action`/`diff` stay the same wire shape `PostgresAuditTrailStore::record` wrote
-     *     (`action` as its lowercase string, `diff` as a raw JSON object) rather than round-tripping
-     *     through `AuditAction`, since nothing here needs to branch on the action as a Rust enum.
-     */
-    AuditTrailEntryRow: {
-      action: string;
-      /** Format: uuid */
-      actorUserId?: string | null;
-      diff: Record<string, never>;
+      createdAt?: string;
+      data: {
+        [key: string]: unknown;
+      };
       entity: string;
-      /** Format: uuid */
+      /** @description Present with ?expand=: the referenced records by field name, null when gone or not readable. */
+      expanded?: Record<string, never>;
       id: string;
+      relatedDisplay?: {
+        [key: string]: string;
+      };
+      status?: string | null;
       /** Format: date-time */
-      occurredAt: string;
-      reason?: string | null;
-      /** Format: uuid */
-      recordId: string;
-      /** Format: uuid */
-      tenantId: string;
-      transitionAction?: string | null;
-      /** Format: int32 */
-      versionAfter?: number | null;
-    };
-    /**
-     * @description One row of `workflow_events` — the read side of `record_event`'s append-only audit log.
-     *     Generic across every entity/app (a plain data row, no business meaning attached), same shape
-     *     as `metap_attachments::AttachmentRecord`.
-     */
-    WorkflowEvent: {
-      action: string;
-      /** Format: uuid */
-      actor?: string | null;
-      /** Format: date-time */
-      created_at: string;
-      entity: string;
-      from_state: string;
-      /** Format: uuid */
-      id: string;
-      /** Format: uuid */
-      record_id: string;
-      to_state: string;
-    };
-    WorkflowEventsResponse: {
-      data: components["schemas"]["WorkflowEvent"][];
-    };
-    /**
-     * @description `guard` is a `PolicyCondition` (`metap-permission`, the same declarative type policies
-     *     use) rather than a server-side predicate function — this is why this crate depends on
-     *     `metap-permission`. It crosses the wire like any other field (`GET /metadata/entities` is
-     *     authenticated, not admin-gated, so any tenant user can already see it — same exposure
-     *     level as the `capabilities.transitions` guard *results* `CrudService::get` already
-     *     computes from it). Unlike the old TS-era shape (`entity-wire-schema.ts`, where `guard` was
-     *     a server-side predicate *function* and genuinely couldn't be serialized), the Rust port's
-     *     guard was always data — it stayed `#[serde(skip)]` here only to mirror that old exclusion,
-     *     not because anything about `PolicyCondition` prevents it. Un-skipped 2026-08-17 (Phase 11
-     *     Phase B, `docs/roadmap.md`) so DB-authored (low-code) entities can carry a workflow with
-     *     guards at all — `metap-lowcode`'s `LowCodeEntityDefinition` round-trips this same struct
-     *     through Postgres `jsonb`, and `#[serde(skip)]` would have silently dropped every guard on
-     *     every save. `metap_workflow::run_guard` was already entity-agnostic before this change
-     *     (it evaluates a `PolicyCondition` against record data + context, no code-authored
-     *     assumption anywhere) — this was purely a serialization gap, not a runtime one.
-     */
-    WorkflowTransition: {
-      action: string;
-      from: string;
-      /**
-       * @description `value_type = serde_json::Value` rather than deriving `ToSchema` on
-       *     `metap_permission::PolicyCondition` itself — same reasoning
-       *     `metap-metadata/src/openapi.rs`'s hand-written schema already documented for this exact
-       *     field: `PolicyCondition`/`PolicyValue` are `metap-permission`'s wire format, not this
-       *     crate's to re-derive. `serde_json::Value`'s own `ToSchema` impl (utoipa's built-in one)
-       *     produces an "any value" schema, matching that hand-written `{}` shape.
-       */
-      guard?: unknown;
-      label: string;
-      /**
-       * @description A declarative, entity-agnostic post-function: field values to set automatically when
-       *     this transition fires, applied *after* `validator` passes (so these system-computed
-       *     values are never themselves subject to a validator meant for user-submitted input) and
-       *     *before* the record is written. Each value is a `PolicyValue` — a literal, or
-       *     `fromContext` (e.g. `{"assignee": {"fromContext": "userId"}}` to auto-assign to whoever
-       *     performed the transition) — reusing the exact type `guard`/`validator` already resolve
-       *     values with, not arbitrary code: a transition that needs to run real business logic
-       *     (call another service, compute something from other records) still goes through the
-       *     existing outbox → `EventBus`/`metap-cron` path, matching every other entity-specific
-       *     side-effect in this codebase (`CLAUDE.md`'s "no `metap-*` library crate gets
-       *     business-entity knowledge" boundary rules out anything more dynamic than this living
-       *     here).
-       */
-      setFields?: unknown;
-      to: string;
-      /**
-       * @description A second, distinct check from `guard` — matches the real "condition vs. validator" split
-       *     a workflow engine like Jira's makes: `guard` decides whether this transition is even
-       *     offered/attemptable, evaluated against the record's *current* data before any payload is
-       *     merged in; `validator` decides whether *this specific attempt* is acceptable, evaluated
-       *     against the record's data *after* `CrudService::transition`'s payload is merged in (e.g.
-       *     `{"attribute": "resolution", "op": "neq", "value": {"literal": null}}` to require a
-       *     `resolution` field be submitted with the transition). Same `PolicyCondition` type as
-       *     `guard` — no new evaluator needed, `metap_workflow::run_validator` just points it at
-       *     different data.
-       */
-      validator?: unknown;
+      updatedAt?: string;
+      version: number;
     };
   };
   responses: never;
@@ -6546,1764 +1114,4 @@ export interface components {
   pathItems: never;
 }
 export type $defs = Record<string, never>;
-export interface operations {
-  list_tenant_config: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListTenantConfigResponse"];
-        };
-      };
-      /** @description Not authenticated */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  set_tenant_config: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        key: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SetConfigBody"];
-      };
-    };
-    responses: {
-      /** @description Stored */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["SetTenantConfigResponse"];
-        };
-      };
-      /** @description Key is not writable by a tenant admin */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description No such config key */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Value rejected by the key's validator */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The secret backend refused or was unreachable (secret keys only) */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  reset_tenant_config: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        key: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Reset, returns the inherited value now in effect */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["SetTenantConfigResponse"];
-        };
-      };
-      /** @description Key is not writable by a tenant admin */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description No such config key */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  list_cron_jobs: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListCronJobsResponse"];
-        };
-      };
-    };
-  };
-  create_cron_job: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CreateCronJobBody"];
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["CronJobResponse"];
-        };
-      };
-    };
-  };
-  get_cron_job: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["CronJobResponse"];
-        };
-      };
-      /** @description Not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  delete_cron_job: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  update_cron_job: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["UpdateCronJobBody"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["CronJobResponse"];
-        };
-      };
-      /** @description Not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  list_cron_job_runs: {
-    parameters: {
-      query?: {
-        /** @description Max 200, default 50 */
-        limit?: number;
-      };
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListCronJobRunsResponse"];
-        };
-      };
-    };
-  };
-  list_recent_audit_events: {
-    parameters: {
-      query?: {
-        /** @description Max 200, default 50 */
-        limit?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AuditEventsResponse"];
-        };
-      };
-    };
-  };
-  list_entities: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListEntitiesResponse"];
-        };
-      };
-    };
-  };
-  set_enabled: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Entity name */
-        name: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SetEnabledBody"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["SetEnabledResponse"];
-        };
-      };
-    };
-  };
-  list_audit_events: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Entity name */
-        name: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AuditEventsResponse"];
-        };
-      };
-    };
-  };
-  get_draft: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Entity name */
-        name: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["GetDraftResponse"];
-        };
-      };
-      /** @description No draft exists for this entity */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  save_draft: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Entity name */
-        name: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["DraftBody"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["SaveDraftResponse"];
-        };
-      };
-    };
-  };
-  publish: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Entity name */
-        name: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["VersionNumberResponse"];
-        };
-      };
-      /** @description No draft exists for this entity */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Entity name reserved by a code-authored entity */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Draft failed shape validation */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  preview_publish: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Entity name */
-        name: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["PreviewPublishResponse"];
-        };
-      };
-    };
-  };
-  get_published: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Entity name */
-        name: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["GetPublishedResponse"];
-        };
-      };
-      /** @description Never published */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  rollback: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Entity name */
-        name: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["RollbackBody"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["VersionNumberResponse"];
-        };
-      };
-      /** @description Version not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  list_versions: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Entity name */
-        name: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListVersionsResponse"];
-        };
-      };
-    };
-  };
-  export_entities: {
-    parameters: {
-      query?: {
-        /** @description Comma-separated entity names; omitted exports every published entity */
-        entities?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ExportEntitiesResponse"];
-        };
-      };
-    };
-  };
-  import_entities: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ImportBody"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ImportEntitiesResponse"];
-        };
-      };
-    };
-  };
-  list_policies: {
-    parameters: {
-      query?: {
-        entity?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListPoliciesResponse"];
-        };
-      };
-    };
-  };
-  create_policy: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CreatePolicyBody"];
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["CreatePolicyResponse"];
-        };
-      };
-    };
-  };
-  explain_policy: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ExplainBody"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  sync_matrix_policies: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SyncMatrixBody"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["SyncMatrixResponse"];
-        };
-      };
-    };
-  };
-  seed_default_policies: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SeedDefaultPoliciesBody"];
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["SeedDefaultPoliciesResponse"];
-        };
-      };
-    };
-  };
-  delete_policy: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  listAdminUsers: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListAdminUsersResponse"];
-        };
-      };
-    };
-  };
-  create_user: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CreateUserBody"];
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["CreateUserResponse"];
-        };
-      };
-      /** @description Email already taken */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  invalidate_context: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        userId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  assign_role: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        userId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AssignRoleBody"];
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AssignRoleResponse"];
-        };
-      };
-    };
-  };
-  revoke_role: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        userId: string;
-        role: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  list_attachments: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Entity name */
-        entity: string;
-        /** @description Record id */
-        record_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListAttachmentsResponse"];
-        };
-      };
-    };
-  };
-  upload_attachment: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Entity name */
-        entity: string;
-        /** @description Record id */
-        record_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "multipart/form-data": components["schemas"]["UploadAttachmentForm"];
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["UploadAttachmentResponse"];
-        };
-      };
-      /** @description Object storage not configured */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  delete_attachment: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Entity name */
-        entity: string;
-        /** @description Record id */
-        record_id: string;
-        /** @description Attachment id */
-        attachment_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Object storage not configured */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  download_attachment: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Entity name */
-        entity: string;
-        /** @description Record id */
-        record_id: string;
-        /** @description Attachment id */
-        attachment_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Object storage not configured */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  list_record_audit_events: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Entity name */
-        entity: string;
-        /** @description Record id */
-        record_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["RecordAuditEventsResponse"];
-        };
-      };
-    };
-  };
-  list_workflow_events: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Entity name */
-        entity: string;
-        /** @description Record id */
-        record_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["WorkflowEventsResponse"];
-        };
-      };
-    };
-  };
-  login: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["LoginBody"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["LoginResponse"];
-        };
-      };
-      /** @description Invalid credentials */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  me: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["MeResponse"];
-        };
-      };
-    };
-  };
-  oidc_callback: {
-    parameters: {
-      query: {
-        code: string;
-        state: string;
-      };
-      header?: never;
-      path: {
-        tenant_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Redirect back to the tenant's frontend */
-      302: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Invalid/expired OIDC flow state */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description OIDC verification failed */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  oidc_login: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        tenant_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Redirect to IdP */
-      302: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description OIDC not configured for this tenant */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  list_providers: {
-    parameters: {
-      query: {
-        tenantId: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProvidersResponse"];
-        };
-      };
-    };
-  };
-  get_my_dashboard: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["GetDashboardResponse"];
-        };
-      };
-    };
-  };
-  save_my_dashboard: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SaveLayoutBody"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["SaveDashboardResponse"];
-        };
-      };
-    };
-  };
-  get_tenant_default_dashboard: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["GetDashboardResponse"];
-        };
-      };
-    };
-  };
-  save_tenant_default_dashboard: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SaveLayoutBody"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["SaveDashboardResponse"];
-        };
-      };
-    };
-  };
-  health: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HealthResponse"];
-        };
-      };
-    };
-  };
-  list_config: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListConfigResponse"];
-        };
-      };
-      /** @description Caller is not a platform admin */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  set_config: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        key: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SetConfigBody"];
-      };
-    };
-    responses: {
-      /** @description Stored */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["SetConfigResponse"];
-        };
-      };
-      /** @description Key is not writable at this tier */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description No such config key */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Value rejected by the key's validator */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  reset_config: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        key: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Reset, returns the default now in effect */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["SetConfigResponse"];
-        };
-      };
-      /** @description Key is not writable at this tier */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description No such config key */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  exit_impersonation: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ExitImpersonationResponse"];
-        };
-      };
-      /** @description No active impersonation session for this caller */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  impersonation_status: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ImpersonationStatusResponse"];
-        };
-      };
-    };
-  };
-  wave_rollout: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["WaveRolloutBody"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["WaveRolloutResponse"];
-        };
-      };
-    };
-  };
-  list_tenants: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListTenantsResponse"];
-        };
-      };
-    };
-  };
-  provision_tenant: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ProvisionTenantBody"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProvisionTenantResponse"];
-        };
-      };
-      /** @description Validation failed (unknown strategy, or missing dedicated_db fields) */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description A tenant with this id already exists */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  get_tenant: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Tenant id */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["GetTenantResponse"];
-        };
-      };
-      /** @description Not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  delete_tenant: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Tenant id */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  impersonate_tenant: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Tenant id to impersonate */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ImpersonateResponse"];
-        };
-      };
-      /** @description Not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  set_tenant_status: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Tenant id */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SetTenantStatusBody"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["SetTenantStatusResponse"];
-        };
-      };
-      /** @description Invalid status */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  get_preferences: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["GetPreferencesResponse"];
-        };
-      };
-    };
-  };
-  update_preferences: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["UpdatePreferencesBody"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["GetPreferencesResponse"];
-        };
-      };
-      /** @description Unsupported locale */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  public_config: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["PublicConfigResponse"];
-        };
-      };
-    };
-  };
-  listTenantUsers: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListUsersResponse"];
-        };
-      };
-    };
-  };
-}
+export type operations = Record<string, never>;
