@@ -134,7 +134,9 @@ const ALL = "all";
  *
  * `objectLabel` names an entry's entity in the object column (default: the entity name), and
  * `fieldLabel` a field in a diff (default: the record entity's field labels, raw names for
- * children).
+ * children). `actionLabel` names what a transition or action entry did, from its
+ * `transitionAction`; return `undefined` to keep the default (the record entity's transition
+ * label, else the raw name).
  */
 export function AuditLog({
   entityName,
@@ -142,6 +144,7 @@ export function AuditLog({
   includeChildren = false,
   objectLabel = (entry) => entry.entity,
   fieldLabel,
+  actionLabel,
   pageSize = 50,
 }: {
   entityName: string;
@@ -149,6 +152,7 @@ export function AuditLog({
   includeChildren?: boolean;
   objectLabel?: (entry: AuditTrailEntryDto) => string;
   fieldLabel?: (field: string, entry: AuditTrailEntryDto) => string;
+  actionLabel?: (entry: AuditTrailEntryDto) => string | undefined;
   pageSize?: number;
 }) {
   const { t } = useTranslation();
@@ -189,6 +193,13 @@ export function AuditLog({
       : entry.entity === entityName
         ? labels.fieldLabel(field, field)
         : field;
+  // A named entry reads as what it did ("Resume"), not as its kind followed by a code.
+  const whatOf = (entry: AuditTrailEntryDto) => {
+    const name = entry.transitionAction;
+    if (!name) return t(AUDIT_ACTION_KEY[entry.action]);
+    const own = entry.entity === entityName ? labels.transitionLabel(name, name) : name;
+    return actionLabel?.(entry) ?? own;
+  };
   const actorOf = (entry: AuditTrailEntryDto) =>
     entry.actorUserId
       ? (users.find((u) => u.id === entry.actorUserId)?.email ?? entry.actorUserId)
@@ -285,15 +296,17 @@ export function AuditLog({
                         {actorOf(entry)}
                       </TableCell>
                       <TableCell className="px-3 py-1.5">
-                        <Badge variant={ACTION_TONE[entry.action]} className="font-normal">
-                          {t(AUDIT_ACTION_KEY[entry.action])}
-                          {entry.transitionAction ? ` · ${entry.transitionAction}` : ""}
+                        <Badge
+                          variant={ACTION_TONE[entry.action]}
+                          className="whitespace-nowrap font-normal"
+                        >
+                          {whatOf(entry)}
                         </Badge>
                       </TableCell>
                       {includeChildren ? (
                         <TableCell className="px-3 py-1.5">
                           <span className="flex items-center gap-1.5">
-                            <Badge variant="outline" className="font-normal">
+                            <Badge variant="outline" className="whitespace-nowrap font-normal">
                               {objectLabel(entry)}
                             </Badge>
                             <span className="font-mono text-[11px] text-muted-foreground">
