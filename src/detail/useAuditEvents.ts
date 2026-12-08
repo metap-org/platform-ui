@@ -7,13 +7,14 @@ import { apiFetch } from "../api/client";
  *  `#[serde(rename_all = "camelCase")]`, matching the rest of this crate's JSON surfaces (unlike
  *  `WorkflowEventDto`, which stays snake_case for an existing consumer — see that type's own
  *  comment; this route has no such consumer to preserve). `diff` is `{field: {before, after}}`,
- *  changed keys only — empty for a `delete` entry, since there is no "after" to diff against. */
+ *  changed keys only — empty for a `delete` or `action` entry, which changes no field itself.
+ *  An `action` entry names the declared action in `transitionAction`. */
 export type AuditTrailEntryDto = {
   id: string;
   tenantId: string;
   entity: string;
   recordId: string;
-  action: "create" | "update" | "delete" | "transition";
+  action: "create" | "update" | "delete" | "transition" | "action";
   transitionAction: string | null;
   actorUserId: string | null;
   reason: string | null;
