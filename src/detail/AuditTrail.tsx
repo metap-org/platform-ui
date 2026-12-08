@@ -34,6 +34,7 @@ const AUDIT_ACTION_KEY: Record<AuditTrailEntryDto["action"], string> = {
   update: "detail.auditActionUpdate",
   delete: "detail.auditActionDelete",
   transition: "detail.auditActionTransition",
+  action: "detail.auditActionCustom",
 };
 
 /**
@@ -118,6 +119,7 @@ const ACTION_TONE: Record<
   update: "secondary",
   delete: "destructive",
   transition: "outline",
+  action: "outline",
 };
 
 const ALL = "all";

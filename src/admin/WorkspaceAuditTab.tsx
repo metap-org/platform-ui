@@ -13,7 +13,7 @@ import {
   type AuditFilter,
 } from "./workspaceAdvancedApi";
 
-const ACTIONS = ["create", "update", "delete", "transition"] as const;
+const ACTIONS = ["create", "update", "delete", "transition", "action"] as const;
 const ALL = "__all__";
 
 function formatValue(value: unknown): string {
@@ -23,14 +23,17 @@ function formatValue(value: unknown): string {
 }
 
 /** `{ field: [before, after] }`; anything else is shown raw. */
+/** A record entry's `{before, after}` pair; an action entry's `detail` is any other value. */
+function isFieldChange(change: unknown): change is { before: unknown; after: unknown } {
+  return typeof change === "object" && change !== null && "before" in change && "after" in change;
+}
+
 function readDiff(raw: string): [string, unknown, unknown][] | string | null {
   if (!raw || raw === "{}" || raw === "null") return null;
   try {
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     return Object.entries(parsed).map(([field, change]) =>
-      Array.isArray(change) && change.length === 2
-        ? [field, change[0], change[1]]
-        : [field, undefined, change],
+      isFieldChange(change) ? [field, change.before, change.after] : [field, undefined, change],
     );
   } catch {
     return raw;
