@@ -56,7 +56,7 @@ export type CronJobRun = {
  * page edits these as raw JSON, same as `PoliciesAdminPage`'s `PolicyCondition` textarea, so
  * this crate doesn't need to keep a second copy of the field-shape type in sync by hand.
  * `workflow` is `unknown` rather than absent — DB-authored entities can carry one since Phase
- * 11 Phase B's guard-model un-skip (`docs/roadmap.md`, 2026-08-17). */
+ * 11 Phase B's guard-model un-skip. */
 export type LowCodeEntityDefinition = {
   name: string;
   label: string;
@@ -219,7 +219,7 @@ export function useAdminCronJobActions() {
   return { toggleEnabled, deleteJob };
 }
 
-// --- Low-code entities (`docs/roadmap.md` Phase 11 / Phase A) ---
+// --- Low-code entities ---
 
 export function useLowCodeEntities() {
   return useApiQuery<{ data: LowCodeEntitiesList }, LowCodeEntitiesList>(

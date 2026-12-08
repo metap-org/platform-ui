@@ -18,8 +18,7 @@ import { useEntityLabels } from "../i18n/useEntityLabels";
 type RecordDto = ApiRecord;
 
 /** Only the keys where `current` differs from `baseline` — powers both dirty-state (any diff at
- *  all means dirty) and the real partial-update payload (`docs/features/
- *  19-generated-form-mutation-ergonomics.md`). `JSON.stringify` comparison is a pragmatic choice
+ *  all means dirty) and the real partial-update payload. `JSON.stringify` comparison is a pragmatic choice
  *  for metadata-driven field values (primitives, arrays, small JSON blobs) — not a deep-equal
  *  library, but sufficient here and avoids a new dependency for this. Backend's `update()`
  *  already merges `raw_data` into the existing row (`crates/metap-crud/src/crud_service/
@@ -76,7 +75,7 @@ export function GeneratedForm({
   // NOT wired here: it requires a data router (`createBrowserRouter`), which no
   // `@metap/platform-ui` consumer app uses today (all on plain `<BrowserRouter>`) — calling it
   // would throw at runtime instead of degrading, so this stays scoped to what every consumer
-  // actually supports (`docs/features/19-generated-form-mutation-ergonomics.md`'s risk note,
+  // actually supports (the original feature brief's risk note,
   // confirmed live rather than assumed).
   useEffect(() => {
     if (!isDirty) return;
@@ -140,7 +139,7 @@ export function GeneratedForm({
 
     try {
       // Edit mode: only the fields that actually differ from what was loaded — the real partial
-      // update (`docs/features/19-generated-form-mutation-ergonomics.md`). Create mode keeps
+      // update. Create mode keeps
       // sending the full payload, unchanged (there is no baseline to diff against).
       const response = recordId
         ? await updateMutation.mutateAsync({

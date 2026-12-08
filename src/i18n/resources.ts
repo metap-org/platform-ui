@@ -1,6 +1,6 @@
 // Static UI chrome strings only (buttons, empty/loading/error states) — never entity/field
 // labels or metadata-authored content, which stay single-locale strings on `EntityDefinition`
-// for now (see `docs/roadmap.md` Phase 14's note on why that's a separate, bigger decision).
+// for now.
 // Keep this in sync with `SUPPORTED_LOCALES` in `crates/metap-http/src/routes/preferences.rs`.
 //
 // Everything below lives under a single `translation` key (i18next's default namespace) —

@@ -541,7 +541,7 @@ export function WorkflowDiagram({
 
 /** 4-point orthogonal (Manhattan) route: straight from `p0` to `c1`, straight to `c2`, straight
  * to `p3` — no diagonals, only right angles, requested in place of the earlier cubic-Bézier
- * version (`docs/roadmap/xx-workflow-diagram-orthogonal-routing.md`). Each `edgeGeometry` case
+ * version. Each `edgeGeometry` case
  * below already places `c1`/`c2` so that every one of the 3 segments is purely horizontal or
  * purely vertical (same waypoints a curve would have used as control points, just connected with
  * straight lines instead of a spline) — this function itself has no opinion on that, it only

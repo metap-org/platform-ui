@@ -7,7 +7,7 @@ type Props = WithTranslation & { children: ReactNode };
 type State = { error: Error | null };
 
 /** Catches a runtime error anywhere under `AppShellLayout`'s content and shows a retry fallback
- *  instead of leaving the whole shell blank (`docs/features/23-ux-infrastructure-core.md`) — no
+ *  instead of leaving the whole shell blank — no
  *  new atom needed, `Alert`/`AlertTitle`/`AlertDescription`/`Button` in `@metap/ui` already cover
  *  this shape. Must be a class component: React has no hook equivalent for
  *  `componentDidCatch`/`getDerivedStateFromError` as of React 18, hence `withTranslation()` here

@@ -21,8 +21,7 @@ export function ConditionBuilder({
   // `Pick`, not the full `EntitySummary` — this builder (and everything it delegates to) only
   // ever reads `.fields`, and reuse for a workflow guard editor (a different `entity` shape
   // entirely — a low-code draft, not a fetched `EntitySummary`) is otherwise blocked on
-  // satisfying properties it never touches. See `docs/features/
-  // 21-workflow-condition-builder.md`.
+  // satisfying properties it never touches. See the original feature brief.
   entity: Pick<EntitySummary, "fields">;
 }) {
   const { t } = useTranslation();

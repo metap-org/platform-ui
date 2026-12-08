@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
  *  mount-time default, an event handler) where `useLocalStorage` below would be overkill.
  *  `localStorage` throws in a private window with site data blocked, and in some sandboxed
  *  iframes — every access here is guarded so a blocked/disabled store degrades to "nothing
- *  persisted" instead of crashing the app (`docs/features/23-ux-infrastructure-core.md`). */
+ *  persisted" instead of crashing the app. */
 export const storage = {
   get<T>(key: string): T | undefined {
     try {

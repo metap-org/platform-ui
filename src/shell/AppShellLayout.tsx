@@ -368,7 +368,7 @@ export function AppShellLayout({
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
   // Any query in-flight anywhere under this shell, not just the current screen's own `Spinner` —
-  // `docs/features/23-ux-infrastructure-core.md`'s "global loading state", additive to (not a
+  // the original feature brief's "global loading state", additive to (not a
   // replacement for) per-screen loading UI.
   const fetchingCount = useIsFetching();
 

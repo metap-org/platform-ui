@@ -6,7 +6,7 @@ import type { EntityWorkflow, WorkflowTransition } from "../metadata/types";
 /** The "Visualize workflow" trigger + `max-w-3xl` dialog wrapping `WorkflowDiagram` — same block
  *  found lduplicated verbatim across `metap-demo-waf`'s `ZoneDetailPage.tsx`/
  *  `IncidentDetailPage.tsx` (`platform-ui/docs/audits/03-waf-demo-component-placement-audit.md`
- *  finding #7, `docs/features/28-workflow-visualize-dialog.md`). `label` is used for both the
+ *  finding #7, the original feature brief). `label` is used for both the
  *  trigger button's text and the dialog title — both call sites already passed the same string
  *  to both, so this doesn't lose anything by not taking 2 separate props. */
 export function WorkflowVisualizeDialog({
