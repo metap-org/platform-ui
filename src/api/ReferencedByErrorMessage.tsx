@@ -31,7 +31,7 @@ function parseReferencedByRows(fieldErrors: Record<string, string[]>): Reference
  * (`RecordDetail.tsx`'s `handleDelete`), instead of the flat "referenced by X on Y" string every
  * other error code still gets via `ApiErrorMessage`. Entity-agnostic — reused by every downstream
  * app's generic delete flow, not just `metap-demo-waf`'s (the one that surfaced the need for it,
- * `metap-docs/docs/roadmap/81-*.md`). A separate component from `ApiErrorMessage` since this is a
+ * the old roadmap). A separate component from `ApiErrorMessage` since this is a
  * genuinely different rendering shape (a list of links, not one line of text), not a variant of it. */
 export function ReferencedByErrorMessage({
   fieldErrors,

@@ -146,7 +146,7 @@ builder chưa tồn tại.
 ## `GeneratedList`/`GeneratedForm`/`RecordDetail`/`WorkflowActionBar` chuyển hẳn sang GraphQL (2026-09-24)
 
 `metap` core đã xoá hẳn REST entity CRUD (`GET/POST/PATCH/DELETE /api/:entity*`,
-`../metap-docs/docs/roadmap/90-remove-rest-entity-crud.md`) — 4 component này (toàn bộ phần
+) — 4 component này (toàn bộ phần
 generated UI, không phải chỉ 1 màn hình lẻ) gọi thẳng route đó nên **đã hỏng thật trên mọi backend
 hiện tại** cho tới khi sửa (phát hiện sống: `curl /api/waf.zones` trên `metap-demo-waf`'s
 `zones-service` → `404`). `api/graphqlRecords.ts` (đã có sẵn từ trước, ban đầu chỉ dành cho màn
@@ -179,12 +179,12 @@ từ trước, không liên quan). Verify sống qua `jira-server` thật (Postg
 list/get/create/update/delete/transition qua đúng shape query các hook mới build, field lỗi
 validation trả đúng `extensions.fieldErrors`. Chưa test qua browser thật (chính sách repo: viết
 code + typecheck/lint, không tự verify FE bằng browser automation) — xem
-`../metap-docs/docs/roadmap/93-platform-ui-graphql-migration.md` cho chi tiết đầy đủ.
+ cho chi tiết đầy đủ.
 
 ## `adminApi.ts`/preferences/user-picker chuyển sang GraphQL (2026-09-26)
 
 `metap` core migrate nốt backlog REST Phase 90 để lại sang GraphQL
-(`../metap-docs/docs/roadmap/95-platform-graphql-fields.md`) — `src/admin/adminApi.ts`'s hook cho
+ — `src/admin/adminApi.ts`'s hook cho
 users/roles (`useAdminUsers`/`useCreateAdminUser`/`useAdminRoleActions`), policies
 (`useAdminPolicies`/`useCreateAdminPolicy`/`useDeleteAdminPolicy`/`useSyncMatrixPolicies`), và cron
 jobs (`useAdminCronJobs`/`useCronJobRuns`/`useCreateAdminCronJob`/`useAdminCronJobActions`) chuyển
@@ -208,7 +208,7 @@ từ trước). Chưa test qua browser thật (đúng chính sách repo).
 
 ## Màn tài khoản và workspace (roadmap 115, 2026-11-20)
 
-Giao diện cho phần user/tenant của `../metap-docs/docs/roadmap/115-metap-user-tenant-gaps-for-waap.md`,
+Giao diện cho phần user/tenant của,
 dùng ở portal WAAP:
 
 - `auth/LoginForm.tsx`: bước nhập mã xác minh hai bước (TOTP hoặc mã khôi phục), bước bắt buộc

@@ -168,7 +168,7 @@ async function exportAllMatchingRecords(
 }
 
 /** `sort`/filter params double as this route's shareable URL state (feature 23,
- *  `docs/features/23-ux-infrastructure-core.md`) — same key names the list query itself
+ *  the original feature brief) — same key names the list query itself
  *  already uses, so there's one shape, not two. `limit`/`cursor` are deliberately excluded —
  *  scroll position isn't part of "deep link to this view". */
 function parseSortParam(value: string | null): SortState {
@@ -337,7 +337,7 @@ export function GeneratedList({
   }, [entity, hydratedFromUrl, searchParams]);
 
   // Reflect current sort/filter into the URL once hydration above has settled — deep linking +
-  // F5-survives-filter (`docs/features/23-ux-infrastructure-core.md`). Deliberately a plain push
+  // F5-survives-filter. Deliberately a plain push
   // (react-router's default), not `{ replace: true }`, so Back/Forward step through filter
   // history rather than skip it — filter changes are already debounced 400ms, so this doesn't
   // spam history per keystroke.

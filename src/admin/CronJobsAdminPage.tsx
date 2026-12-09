@@ -38,8 +38,8 @@ import { CredentialPicker } from "./CredentialPicker";
 import { ConfirmButton } from "./ConfirmButton";
 
 // `email`/`steps` were missing here (found live 2026-09-06,
-// `docs/features/01-fe-platform-overhaul.md`) — `metap_cron::TargetType` has had 6 variants since
-// Phase 39/`docs/features/02-workflow-engine.md`'s Increment 2, but this dropdown only ever
+// the original feature brief) — `metap_cron::TargetType` has had 6 variants since
+// Phase 39/the original feature brief's Increment 2, but this dropdown only ever
 // offered 3, so a job of either kind could not be created through this page at all.
 // `wait_event` is deliberately excluded — it's only valid as a step *inside* a `steps` chain
 // (`metap_cron::model::TargetType::WaitEvent`'s doc comment), rejected as a job's own top-level

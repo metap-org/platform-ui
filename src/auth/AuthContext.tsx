@@ -48,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // must run unconditionally on every mount to determine `status` in the first place, unlike
   // every other query in this package). `retry: false`: a 401 here means "not logged in", not a
   // transient failure worth retrying.
-  // `refetchInterval` — Part B of `docs/features/31-session-expiry-redirect-and-refresh.md`: the
+  // `refetchInterval` — Part B of the original feature brief: the
   // backend's `GET /auth/me` reissues the session/CSRF cookies with a fresh
   // `auth.sessionTtlSeconds` window on every call, as long as the caller is still within
   // `auth.sessionAbsoluteMaxSeconds` of their original login (`crates/metap-http/src/routes/auth.rs`'s
@@ -72,7 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const status: AuthStatus = me.isLoading ? "unknown" : me.isError ? "anonymous" : "authenticated";
 
-  // `docs/features/31-session-expiry-redirect-and-refresh.md` — without this, a 401 from some
+  // the original feature brief — without this, a 401 from some
   // *other* query/mutation (not `me` itself) never updates `status`: react-query only re-runs
   // `me` on mount/window-focus/reconnect by default, so a session that expired mid-use left
   // `status` stuck on stale "authenticated" until the user happened to refocus the tab, and

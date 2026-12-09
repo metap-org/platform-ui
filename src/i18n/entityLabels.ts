@@ -1,6 +1,6 @@
 // Frontend-only overrides for metadata-authored labels (entity/field/workflow-transition
 // names). Deliberately NOT a backend/metadata-model change — `EntityDefinition`'s `label`
-// fields stay single-locale strings on the wire (see `docs/roadmap.md` Phase 14's note on why
+// fields stay single-locale strings on the wire (see the old roadmap Phase 14's note on why
 // that's a separate, bigger decision). A missing locale/entity/field/action here just falls
 // back to whatever the backend sent, so this dict only needs entries for labels someone has
 // actually bothered to translate — an untranslated entity degrades gracefully to English, it

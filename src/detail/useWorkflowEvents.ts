@@ -6,7 +6,7 @@ import { useApiQuery } from "../api/useApiQuery";
  *  `../metap-demo-jira/web/src/pages/SprintReportPage.tsx` is a real, already-shipped consumer of
  *  this exact route reading these exact keys — camelCasing it here would mean the backend and
  *  this new caller disagree, not fix an inconsistency. See that route's own top-of-file note
- *  (`docs/features/20-record-detail-audit-trail-and-tabs.md`). */
+ * . */
 export type WorkflowEventDto = {
   id: string;
   entity: string;

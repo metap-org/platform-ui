@@ -37,7 +37,7 @@ function stateValue(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
-/** "History" tab content — `docs/features/20-record-detail-audit-trail-and-tabs.md`. Only
+/** "History" tab content. Only
  *  mounted (and only fetches) when the parent already confirmed `entity.workflow` exists, so a
  *  non-workflow entity's `RecordDetail` never renders this tab at all, let alone requests
  *  `/workflow-events` for it. */

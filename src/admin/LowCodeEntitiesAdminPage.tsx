@@ -589,7 +589,7 @@ type TransitionRow = {
   to: string;
   label: string;
   // A real `PolicyCondition` object, edited via `ConditionBuilder` (2026-09-05,
-  // `docs/features/21-workflow-condition-builder.md`) — the same structured editor
+  // the original feature brief) — the same structured editor
   // `PoliciesAdminPage`'s ABAC conditions use, since `WorkflowTransition.guard` is the identical
   // `Option<PolicyCondition>` type (`crates/metap-metadata/src/entity.rs`). No more raw-JSON
   // `Textarea`/`JSON.parse`, so there is no invalid-guard-JSON failure mode left to catch.
@@ -1126,7 +1126,7 @@ function LowCodeEntitiesAdminPageContent({
   );
 
   // Feeds the workflow guard's `ConditionBuilder` (2026-09-05,
-  // `docs/features/21-workflow-condition-builder.md`) — carries real `kind`/`enumValues` from the
+  // the original feature brief) — carries real `kind`/`enumValues` from the
   // draft's own `fields` (unlike `fieldNames` above, which is just names), so `ValueEditor` can
   // render the right control (enum `Select`, `NumberInput`, ...) for a guard condition the same
   // way it already does for an ABAC policy condition.

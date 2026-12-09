@@ -1,9 +1,9 @@
 # Audit 03 — `metap-demo-waf`'s component placement vs. design-system/platform-ui (2026-09-05)
 
-Thực hiện theo `../../../metap-docs/docs/features/25-audit-waf-demo-component-placement.md` — kiểm
+Thực hiện theo the original feature brief — kiểm
 tra `metap-demo-waf/data-plane/web` (app downstream mới nhất, build từ 2026-09-01) có tuân thủ
 đúng rule "UI → `@metap/ui`, UI+logic dùng lại được → `@metap/platform-ui`" hay không. Chưa từng có
-audit nào cho riêng 1 consumer app cụ thể trước đây (`docs/frontend-checklist.md`'s rà soát
+audit nào cho riêng 1 consumer app cụ thể trước đây (the old frontend checklist's rà soát
 2026-09-04 tự ghi rõ điều này). Chỉ report — không sửa code.
 
 **Phạm vi đã quét: 23/23 file `.ts`/`.tsx` dưới `data-plane/web/src/`** (đếm bằng `git ls-files
