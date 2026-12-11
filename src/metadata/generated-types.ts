@@ -35,7 +35,7 @@ export interface paths {
           ids?: string;
           /** @description Comma-separated field names: keep only those in each record's data. Unknown name: 400. Default: every readable field. */
           fields?: string;
-          /** @description Comma-separated reference fields to resolve into record.expanded (across services when the API gateway serves the call). */
+          /** @description Comma-separated reference fields (at most 5) to resolve into record.expanded, read with the caller's rights; null when gone or not readable. A field that is not a reference to an entity this service serves: 400. */
           expand?: string;
           /** @description Any field named by the list view's filters, `?status=open`; an empty value means "unset". */
           "{field}"?: string;
