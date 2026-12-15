@@ -2,6 +2,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { ApiError, apiFetch } from "../api/client";
 import { useApiQuery } from "../api/useApiQuery";
+import {
+  createCredential,
+  getCredential,
+  isWebAuthnAlreadyRegistered,
+  isWebAuthnCancelled,
+  WebAuthnUnsupportedError,
+  type CredentialJSON,
+  type CredentialOptionsJSON,
+} from "./webauthnBrowser";
 
 /**
  * Two-factor authentication and login sessions of the signed-in person (roadmap 115 M3/M4).
@@ -10,7 +19,33 @@ import { useApiQuery } from "../api/useApiQuery";
  * setting the session cookie and there is no session to authenticate with yet.
  */
 
-export type MfaStatus = { enabled: boolean; recoveryCodesLeft: number };
+/** One security key or passkey of the signed-in person. The public key never reaches the client. */
+export type SecurityKey = {
+  id: string;
+  name: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+  transports: string[];
+  /** Can be synced to the person's cloud account (a passkey that moves between their devices). */
+  backupEligible: boolean;
+  /** Registered as a passkey: it can sign the person in with no password. */
+  passkey: boolean;
+};
+
+/** `webauthn` lists the person's keys (empty when they have none); absent from a server older
+ *  than metap 1.1, so read it as `status.webauthn ?? []`. */
+export type MfaStatus = {
+  enabled: boolean;
+  recoveryCodesLeft: number;
+  webauthn?: SecurityKey[];
+};
+
+/** The ways a second step can be answered, from a sign-in that answered `mfaRequired`. */
+export type MfaMethod = "totp" | "webauthn" | "recovery";
+
+/** How a session was opened; "" for a session from before it was recorded. */
+export type SignInMethod =
+  "password" | "password_code" | "password_key" | "passkey" | "sso" | "invitation" | "";
 
 /** What enrolling shows: the secret to type by hand, and the `otpauth://` link the QR encodes. */
 export type MfaEnrollment = { secret: string; otpauthUri: string };
@@ -26,6 +61,7 @@ export type LoginSession = {
   expiresAt: string;
   ip: string;
   userAgent: string;
+  signInMethod?: SignInMethod;
 };
 
 const MFA_KEY = ["account", "mfaStatus"];
@@ -73,6 +109,62 @@ export function useAccountSecurityActions() {
       void refreshMfa();
       return r.codes;
     },
+    /** Registers a security key or, with `passkey`, a passkey that can sign in with no password.
+     *  Needs the current password, and a code (or a `confirmWithKey` token) when the person
+     *  already has a second factor. The recovery codes come back once, when it is the first. */
+    async registerKey(input: {
+      name?: string;
+      password: string;
+      code?: string;
+      passkey?: boolean;
+    }): Promise<{ key: SecurityKey; recoveryCodes: string[] }> {
+      const begun = await apiFetch<{ options: CredentialOptionsJSON }>(
+        "/me/mfa/webauthn/registration",
+        post(input.passkey ? { passkey: true } : undefined),
+      );
+      const credential = await createCredential(begun.options);
+      const r = await apiFetch<{ key: SecurityKey; recoveryCodes?: string[] | null }>(
+        "/me/mfa/webauthn/registration/confirm",
+        post({
+          name: input.name?.trim() ?? "",
+          password: input.password,
+          code: input.code?.trim() ?? "",
+          credential,
+        }),
+      );
+      void refreshMfa();
+      return { key: r.key, recoveryCodes: r.recoveryCodes ?? [] };
+    },
+    async renameKey(id: string, name: string) {
+      await apiFetch(`/me/mfa/webauthn/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ name }),
+      });
+      void refreshMfa();
+    },
+    /** Removes a key; needs the password and, since the person has a second factor, a code or a
+     *  `confirmWithKey` token. The last factor takes the recovery codes with it. */
+    async removeKey(id: string, proof: { password: string; code?: string }) {
+      await apiFetch(`/me/mfa/webauthn/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        body: JSON.stringify({ password: proof.password, code: proof.code?.trim() ?? "" }),
+      });
+      void refreshMfa();
+    },
+    /** Confirms a sensitive action with a key instead of a code: the returned `token` (one use,
+     *  `expiresInSeconds` seconds) goes where a code is asked (`code`, `mfaCode`): turning two-step
+     *  off, new recovery codes, adding or removing a key, deleting the workspace. */
+    async confirmWithKey(): Promise<{ token: string; expiresInSeconds: number }> {
+      const begun = await apiFetch<{ options: CredentialOptionsJSON }>(
+        "/me/mfa/webauthn/assertion/options",
+        post(),
+      );
+      const credential = await getCredential(begun.options);
+      return apiFetch<{ token: string; expiresInSeconds: number }>(
+        "/me/mfa/webauthn/assertion",
+        post({ credential }),
+      );
+    },
     async revokeSession(id: string) {
       await apiFetch(`/me/sessions/${encodeURIComponent(id)}`, { method: "DELETE" });
       void refreshSessions();
@@ -114,6 +206,67 @@ export async function confirmRequiredMfaSetup(mfaToken: string, code: string): P
     method: "POST",
     body: JSON.stringify({ mfaToken, code: code.trim() }),
   });
+  return r.data.recoveryCodes ?? [];
+}
+
+/** Answers a sign-in that offered `webauthn` among its `mfaMethods` with a security key; sets
+ *  the session cookie. Rejects with `webauthn_invalid` (a refused answer, which also counts toward
+ *  the step's tries) or `mfa_challenge`. */
+export async function loginWithSecurityKey(mfaToken: string) {
+  const begun = await apiFetch<{ data: { options: CredentialOptionsJSON } }>(
+    "/auth/login/webauthn/options",
+    { method: "POST", body: JSON.stringify({ mfaToken }) },
+  );
+  const credential = await getCredential(begun.data.options);
+  await apiFetch("/auth/login/webauthn", {
+    method: "POST",
+    body: JSON.stringify({ mfaToken, credential }),
+  });
+}
+
+/** Signs in with a passkey: no email, no password, no second step. Starts the ceremony, asks the
+ *  device, finishes; sets the session cookie. `tenantId` names the tenant when the page does not
+ *  (the server also reads `X-Tenant-ID` from a front proxy). For the email field's autofill, pass
+ *  `mediation: "conditional"` and an `AbortSignal` to cancel it when the person types a password.
+ *  Rejects with `webauthn_invalid`, `sso_required`, `passkey_disabled` or `webauthn_disabled`. */
+export async function loginWithPasskey(
+  opts: {
+    tenantId?: string;
+    mediation?: CredentialMediationRequirement;
+    signal?: AbortSignal;
+  } = {},
+): Promise<{ token?: string; tenantId?: string }> {
+  const begun = await apiFetch<{
+    data: { ceremonyId: string; options: CredentialOptionsJSON };
+  }>("/auth/login/passkey/options", { method: "POST", body: JSON.stringify({}) });
+  const credential = await getCredential(begun.data.options, {
+    mediation: opts.mediation,
+    signal: opts.signal,
+  });
+  const r = await apiFetch<{ data: { token?: string; tenantId?: string } }>("/auth/login/passkey", {
+    method: "POST",
+    body: JSON.stringify({
+      ceremonyId: begun.data.ceremonyId,
+      credential,
+      ...(opts.tenantId ? { tenantId: opts.tenantId } : {}),
+    }),
+  });
+  return r.data;
+}
+
+/** Enrols a security key for the sign-in that answered `mfaSetupRequired` (instead of an
+ *  authenticator app); finishes the sign-in (session cookie set) and resolves to the recovery
+ *  codes, shown once. */
+export async function registerRequiredSecurityKey(mfaToken: string): Promise<string[]> {
+  const begun = await apiFetch<{ data: { options: CredentialOptionsJSON } }>(
+    "/auth/mfa/webauthn/setup/options",
+    { method: "POST", body: JSON.stringify({ mfaToken }) },
+  );
+  const credential: CredentialJSON = await createCredential(begun.data.options);
+  const r = await apiFetch<{ data: { recoveryCodes?: string[] } }>(
+    "/auth/mfa/webauthn/setup/confirm",
+    { method: "POST", body: JSON.stringify({ mfaToken, credential }) },
+  );
   return r.data.recoveryCodes ?? [];
 }
 
@@ -161,8 +314,26 @@ export function describeUserAgent(ua: string): string {
 
 /** Text for an error from an MFA step. */
 export function describeMfaError(err: unknown, t: TFunction): string {
+  if (err instanceof WebAuthnUnsupportedError) return t("security.webauthnUnsupported");
+  if (isWebAuthnCancelled(err)) return t("security.keyCancelled");
+  if (isWebAuthnAlreadyRegistered(err)) return t("security.keyAlreadyRegistered");
   const code = err instanceof ApiError ? err.code : undefined;
   switch (code) {
+    case "webauthn_invalid":
+      return t("security.keyInvalid");
+    case "webauthn_limit":
+      return t("security.keyLimit");
+    case "webauthn_disabled":
+    case "passkey_disabled":
+      return t("security.keysUnavailable");
+    case "wrong_password":
+      return t("security.wrongPassword");
+    case "account_locked":
+      return t("security.accountLocked");
+    case "sso_required":
+      return t("security.ssoRequired");
+    case "service_busy":
+      return t("security.serviceBusy");
     case "mfa_invalid_code":
       return t("security.invalidCode");
     case "mfa_challenge":
@@ -174,4 +345,9 @@ export function describeMfaError(err: unknown, t: TFunction): string {
     default:
       return err instanceof Error && err.message ? err.message : t("common.somethingWentWrong");
   }
+}
+
+/** Text for how a session was opened ("" when it was not recorded). */
+export function describeSignInMethod(method: SignInMethod | undefined, t: TFunction): string {
+  return method ? t(`security.signInMethod.${method}`) : "";
 }

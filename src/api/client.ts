@@ -12,6 +12,12 @@ const SESSION_EXPIRY_EXEMPT_PATHS = [
   "/auth/login/mfa",
   "/auth/mfa/setup",
   "/auth/mfa/setup/confirm",
+  "/auth/login/webauthn/options",
+  "/auth/login/webauthn",
+  "/auth/login/passkey/options",
+  "/auth/login/passkey",
+  "/auth/mfa/webauthn/setup/options",
+  "/auth/mfa/webauthn/setup/confirm",
 ];
 
 export class ApiError extends Error {
