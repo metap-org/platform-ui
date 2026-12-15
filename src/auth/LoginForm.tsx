@@ -11,6 +11,7 @@ import {
   describeMfaError,
   discoverSso,
   loginWithMfaCode,
+  type MfaMethod,
 } from "./securityApi";
 
 type ProvidersResponse = { data: { providers: string[] } };
@@ -25,6 +26,8 @@ type LoginResponse = {
     mfaRequired?: boolean;
     mfaSetupRequired?: boolean;
     mfaToken?: string;
+    /** With `mfaRequired`: how the step can be answered. Absent from an older server. */
+    mfaMethods?: MfaMethod[];
   };
 };
 
