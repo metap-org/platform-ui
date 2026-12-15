@@ -4,15 +4,23 @@ import { useTranslation } from "react-i18next";
 import { apiFetch, ApiError } from "../api/client";
 import { useNavigationAdapter } from "../navigation/NavigationContext";
 import { useAuth } from "./AuthContext";
-import { MfaCodeInput, MfaEnrollmentFlow } from "./MfaEnrollment";
+import { MfaCodeInput, MfaEnrollmentFlow, RecoveryCodesPanel } from "./MfaEnrollment";
 import {
   beginRequiredMfaSetup,
   confirmRequiredMfaSetup,
   describeMfaError,
   discoverSso,
   loginWithMfaCode,
+  loginWithPasskey,
+  loginWithSecurityKey,
+  registerRequiredSecurityKey,
   type MfaMethod,
 } from "./securityApi";
+import {
+  isConditionalMediationAvailable,
+  isWebAuthnCancelled,
+  isWebAuthnSupported,
+} from "./webauthnBrowser";
 
 type ProvidersResponse = { data: { providers: string[] } };
 
@@ -31,7 +39,9 @@ type LoginResponse = {
   };
 };
 
-type SecondStep = { kind: "code" | "setup"; mfaToken: string };
+/** The step a password sign-in stopped at: answer with a code or key, or enrol a second factor. */
+type SecondStep =
+  { kind: "code"; mfaToken: string; methods: MfaMethod[] } | { kind: "setup"; mfaToken: string };
 
 const LOGIN_ERROR_KEYS: Record<string, string> = {
   invalid_credentials: "login.invalidCredentials",
@@ -64,6 +74,11 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
   const [secondStep, setSecondStep] = useState<SecondStep | null>(null);
   const [code, setCode] = useState("");
   const [useRecovery, setUseRecovery] = useState(false);
+  // The required enrolment: an authenticator app or a security key, and the recovery codes a key brings.
+  const [setupChoice, setSetupChoice] = useState<"app" | "key" | null>(null);
+  const [setupCodes, setSetupCodes] = useState<string[] | null>(null);
+  // Bumped to arm the passkey autofill again after an attempt of the button ended without a sign-in.
+  const [autofillRound, setAutofillRound] = useState(0);
   // Where single sign-on starts for the email typed, once looked up (a tenant that enforces SSO
   // refuses the password, and the person needs a way on).
   const [ssoStartUrl, setSsoStartUrl] = useState<string | null>(null);
@@ -80,6 +95,8 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
     setSecondStep(null);
     setCode("");
     setUseRecovery(false);
+    setSetupChoice(null);
+    setSetupCodes(null);
     setError(message);
   }
 
@@ -126,6 +143,90 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
     }
   }
 
+  async function handleSecurityKey() {
+    if (secondStep?.kind !== "code") return;
+    setError(null);
+    setSubmitting(true);
+    try {
+      await loginWithSecurityKey(secondStep.mfaToken);
+      await finishSignIn();
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "mfa_challenge") {
+        backToCredentials(t("security.challengeExpired"));
+      } else if (!isWebAuthnCancelled(err)) {
+        setError(describeMfaError(err, t));
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handlePasskey() {
+    setError(null);
+    setSubmitting(true);
+    try {
+      await loginWithPasskey({ tenantId });
+      await finishSignIn();
+    } catch (err) {
+      if (!isWebAuthnCancelled(err)) setError(describeMfaError(err, t));
+      setAutofillRound((n) => n + 1);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleKeySetup() {
+    if (secondStep?.kind !== "setup") return;
+    setError(null);
+    setSubmitting(true);
+    try {
+      setSetupCodes(await registerRequiredSecurityKey(secondStep.mfaToken));
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "mfa_challenge") {
+        backToCredentials(t("security.challengeExpired"));
+      } else if (!isWebAuthnCancelled(err)) {
+        setError(describeMfaError(err, t));
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  // Passkeys in the email field's autofill: while the credentials screen is up, ask the browser to
+  // offer them. A pending request is cancelled when the screen changes or the person clicks the
+  // passkey button (one WebAuthn request at a time). A ceremony that expired while the page sat
+  // idle is started again, a few times at most.
+  useEffect(() => {
+    if (secondStep) return;
+    let live = true;
+    const controller = new AbortController();
+    void (async () => {
+      if (!(await isConditionalMediationAvailable())) return;
+      for (let attempt = 0; live && attempt < 3; attempt += 1) {
+        try {
+          await loginWithPasskey({
+            tenantId,
+            mediation: "conditional",
+            signal: controller.signal,
+          });
+          if (live) await finishSignIn();
+          return;
+        } catch (err) {
+          if (!live || isWebAuthnCancelled(err)) return;
+          if (err instanceof ApiError && err.code === "webauthn_invalid") continue;
+          setError(describeMfaError(err, t));
+          return;
+        }
+      }
+    })();
+    return () => {
+      live = false;
+      controller.abort();
+    };
+    // `finishSignIn` and `t` are recreated on every render; the arming depends on these only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tenantId, secondStep, autofillRound]);
+
   useEffect(() => {
     if (!tenantId) return;
     apiFetch<ProvidersResponse>(`/auth/providers?tenantId=${encodeURIComponent(tenantId)}`)
@@ -150,10 +251,15 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
         }),
       });
       if (response.data.mfaToken && (response.data.mfaRequired || response.data.mfaSetupRequired)) {
-        setSecondStep({
-          kind: response.data.mfaRequired ? "code" : "setup",
-          mfaToken: response.data.mfaToken,
-        });
+        if (response.data.mfaRequired) {
+          // A server older than metap 1.1 sends no list: an app or a recovery code.
+          const methods = response.data.mfaMethods ?? ["totp", "recovery"];
+          setSecondStep({ kind: "code", mfaToken: response.data.mfaToken, methods });
+          // Someone with only a key (no app) has the recovery code as their one code to type.
+          setUseRecovery(!methods.includes("totp"));
+        } else {
+          setSecondStep({ kind: "setup", mfaToken: response.data.mfaToken });
+        }
         return;
       }
       await finishSignIn();
@@ -174,27 +280,79 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
 
   if (secondStep?.kind === "setup") {
     const { mfaToken } = secondStep;
+    if (setupCodes) {
+      return (
+        <div className="mx-auto max-w-sm py-8">
+          <RecoveryCodesPanel
+            codes={setupCodes}
+            onDone={() => void finishSignIn()}
+            doneLabel={t("login.continue")}
+          />
+        </div>
+      );
+    }
+    // A security key is offered next to the authenticator app where the browser can use one.
+    const choosing = setupChoice === null && isWebAuthnSupported();
     return (
       <div className="mx-auto max-w-sm py-8">
         <h2 className="mb-1 text-xl font-semibold text-foreground">{t("login.mfaSetupTitle")}</h2>
         <p className="mb-4 text-sm text-muted-foreground">{t("login.mfaSetupHint")}</p>
-        <MfaEnrollmentFlow
-          begin={() => beginRequiredMfaSetup(mfaToken)}
-          confirm={(value) => confirmRequiredMfaSetup(mfaToken, value)}
-          onDone={() => void finishSignIn()}
-          onCancel={() => backToCredentials()}
-          doneLabel={t("login.continue")}
-        />
+        {error ? (
+          <Alert variant="destructive" className="mb-4">
+            {error}
+          </Alert>
+        ) : null}
+        {choosing ? (
+          <div className="flex flex-col gap-3">
+            <Button onClick={() => setSetupChoice("app")}>{t("login.setupWithApp")}</Button>
+            <Button variant="outline" onClick={() => setSetupChoice("key")}>
+              {t("login.setupWithKey")}
+            </Button>
+            <Button variant="ghost" onClick={() => backToCredentials()}>
+              {t("login.back")}
+            </Button>
+          </div>
+        ) : setupChoice === "key" ? (
+          <div className="flex flex-col gap-3">
+            <p className="text-sm text-muted-foreground">{t("login.setupKeyHint")}</p>
+            <Button onClick={() => void handleKeySetup()} loading={submitting}>
+              {t("login.setupKeyButton")}
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setSetupChoice(null);
+                setError(null);
+              }}
+            >
+              {t("login.back")}
+            </Button>
+          </div>
+        ) : (
+          <MfaEnrollmentFlow
+            begin={() => beginRequiredMfaSetup(mfaToken)}
+            confirm={(value) => confirmRequiredMfaSetup(mfaToken, value)}
+            onDone={() => void finishSignIn()}
+            onCancel={() => (isWebAuthnSupported() ? setSetupChoice(null) : backToCredentials())}
+            doneLabel={t("login.continue")}
+          />
+        )}
       </div>
     );
   }
 
   if (secondStep?.kind === "code") {
+    const hasTotp = secondStep.methods.includes("totp");
+    const hasKey = secondStep.methods.includes("webauthn") && isWebAuthnSupported();
     return (
       <div className="mx-auto max-w-xs py-8">
         <h2 className="mb-1 text-xl font-semibold text-foreground">{t("login.mfaTitle")}</h2>
         <p className="mb-4 text-sm text-muted-foreground">
-          {useRecovery ? t("login.mfaRecoveryHint") : t("login.mfaHint")}
+          {hasKey
+            ? t("login.mfaKeyHint")
+            : useRecovery
+              ? t("login.mfaRecoveryHint")
+              : t("login.mfaHint")}
         </p>
         {error ? (
           <Alert variant="destructive" className="mb-4">
@@ -202,6 +360,14 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
           </Alert>
         ) : null}
         <div className="flex flex-col gap-4">
+          {hasKey ? (
+            <>
+              <Button onClick={() => void handleSecurityKey()} loading={submitting}>
+                {t("login.useSecurityKey")}
+              </Button>
+              <p className="text-center text-xs text-muted-foreground">{t("login.orUseCode")}</p>
+            </>
+          ) : null}
           <MfaCodeInput
             key={useRecovery ? "recovery" : "totp"}
             autoFocus
@@ -213,18 +379,20 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
           <Button onClick={() => void handleCode()} disabled={!code.trim()} loading={submitting}>
             {t("login.verify")}
           </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="self-center text-primary"
-            onClick={() => {
-              setUseRecovery((v) => !v);
-              setCode("");
-              setError(null);
-            }}
-          >
-            {useRecovery ? t("login.useAuthenticator") : t("login.useRecoveryCode")}
-          </Button>
+          {hasTotp ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="self-center text-primary"
+              onClick={() => {
+                setUseRecovery((v) => !v);
+                setCode("");
+                setError(null);
+              }}
+            >
+              {useRecovery ? t("login.useAuthenticator") : t("login.useRecoveryCode")}
+            </Button>
+          ) : null}
           <Button variant="ghost" onClick={() => backToCredentials()}>
             {t("login.back")}
           </Button>
@@ -252,6 +420,7 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
         <Input
           label={t("login.email")}
           type="email"
+          autoComplete="username webauthn"
           value={email}
           onChange={(event) => {
             setEmail(event.currentTarget.value);
@@ -273,6 +442,11 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
         >
           {t("login.submit")}
         </Button>
+        {isWebAuthnSupported() ? (
+          <Button variant="outline" onClick={() => void handlePasskey()} disabled={submitting}>
+            {t("login.passkeyButton")}
+          </Button>
+        ) : null}
         <navAdapter.Link
           to="/forgot-password"
           className="self-center text-sm text-primary hover:underline"

@@ -18,8 +18,10 @@ import { ApiErrorMessage } from "../api/ApiErrorMessage";
 import { relativeTime } from "../lib/dates";
 import { DataList, type DataListColumn } from "../list/DataList";
 import { MfaCodeInput, MfaEnrollmentFlow, RecoveryCodesPanel } from "./MfaEnrollment";
+import { SecurityKeysSection } from "./SecurityKeysSection";
 import {
   describeMfaError,
+  describeSignInMethod,
   describeUserAgent,
   useAccountSecurityActions,
   useMfaStatus,
@@ -44,6 +46,7 @@ export function AccountSecurityPage() {
         <p className="text-sm text-muted-foreground">{t("security.subtitle")}</p>
       </div>
       <TwoFactorSection />
+      <SecurityKeysSection />
       <SessionsSection />
     </div>
   );
@@ -56,7 +59,10 @@ function TwoFactorSection() {
   const status = useMfaStatus();
   const actions = useAccountSecurityActions();
   const [dialog, setDialog] = useState<MfaDialog>(null);
+  // `enabled` is any second factor (a security key counts); the authenticator app is `totp`.
   const enabled = status.data?.enabled ?? false;
+  const totp = status.data?.totp ?? enabled;
+  const keys = status.data?.webauthn ?? [];
   const left = status.data?.recoveryCodesLeft ?? 0;
 
   return (
@@ -79,36 +85,43 @@ function TwoFactorSection() {
         <div className="px-4 py-3">
           <ApiErrorMessage error={status.error} />
         </div>
-      ) : enabled ? (
-        <>
-          <SettingsRow
-            label={t("security.authenticatorApp")}
-            description={t("security.authenticatorOnHint")}
-          >
-            <Button size="sm" variant="outline" onClick={() => setDialog("disable")}>
-              {t("security.disable")}
-            </Button>
-          </SettingsRow>
-          <SettingsRow
-            label={t("security.recoveryCodes")}
-            description={t("security.recoveryLeft", { count: left })}
-            meta={
-              left <= 2 ? (
-                <span className="text-destructive">{t("security.recoveryLow")}</span>
-              ) : null
-            }
-          >
-            <Button size="sm" variant="outline" onClick={() => setDialog("regenerate")}>
-              {t("security.regenerate")}
-            </Button>
-          </SettingsRow>
-        </>
       ) : (
-        <SettingsRow label={t("security.authenticatorApp")} description={t("security.mfaOffHint")}>
-          <Button size="sm" onClick={() => setDialog("enable")}>
-            {t("security.enable")}
-          </Button>
-        </SettingsRow>
+        <>
+          {totp ? (
+            <SettingsRow
+              label={t("security.authenticatorApp")}
+              description={t("security.authenticatorOnHint")}
+            >
+              <Button size="sm" variant="outline" onClick={() => setDialog("disable")}>
+                {t("security.disable")}
+              </Button>
+            </SettingsRow>
+          ) : (
+            <SettingsRow
+              label={t("security.authenticatorApp")}
+              description={t("security.mfaOffHint")}
+            >
+              <Button size="sm" onClick={() => setDialog("enable")}>
+                {t("security.enable")}
+              </Button>
+            </SettingsRow>
+          )}
+          {enabled ? (
+            <SettingsRow
+              label={t("security.recoveryCodes")}
+              description={t("security.recoveryLeft", { count: left })}
+              meta={
+                left <= 2 ? (
+                  <span className="text-destructive">{t("security.recoveryLow")}</span>
+                ) : null
+              }
+            >
+              <Button size="sm" variant="outline" onClick={() => setDialog("regenerate")}>
+                {t("security.regenerate")}
+              </Button>
+            </SettingsRow>
+          ) : null}
+        </>
       )}
 
       <Dialog open={dialog === "enable"} onOpenChange={(open) => !open && setDialog(null)}>
@@ -133,9 +146,14 @@ function TwoFactorSection() {
       <CodeConfirmDialog
         open={dialog === "disable"}
         title={t("security.disableTitle")}
-        description={t("security.disableDescription")}
+        description={
+          keys.length > 0
+            ? `${t("security.disableDescription")} ${t("security.disableAlsoKeys")}`
+            : t("security.disableDescription")
+        }
         submitLabel={t("security.disable")}
         destructive
+        canUseKey={keys.length > 0}
         onClose={() => setDialog(null)}
         onSubmit={async (code) => {
           await actions.disableMfa(code);
@@ -150,6 +168,7 @@ function TwoFactorSection() {
         title={t("security.regenerateTitle")}
         description={t("security.regenerateDescription")}
         submitLabel={t("security.regenerate")}
+        canUseKey={keys.length > 0}
         onClose={() => setDialog(null)}
         onSubmit={(code) => actions.regenerateRecoveryCodes(code)}
       />
@@ -165,6 +184,7 @@ function CodeConfirmDialog({
   description,
   submitLabel,
   destructive,
+  canUseKey,
   onClose,
   onSubmit,
 }: {
@@ -173,6 +193,8 @@ function CodeConfirmDialog({
   description: string;
   submitLabel: string;
   destructive?: boolean;
+  /** The person has a security key, so they can confirm with it instead of typing a code. */
+  canUseKey?: boolean;
   onClose: () => void;
   onSubmit: (code: string) => Promise<string[] | null>;
 }) {
@@ -189,11 +211,13 @@ function CodeConfirmDialog({
     onClose();
   }
 
-  async function submit() {
+  const actions = useAccountSecurityActions();
+
+  async function submit(proof: string = code) {
     setBusy(true);
     setError(null);
     try {
-      const result = await onSubmit(code);
+      const result = await onSubmit(proof);
       if (result) setCodes(result);
     } catch (err) {
       setError(describeMfaError(err, t));
@@ -222,6 +246,22 @@ function CodeConfirmDialog({
               onChange={setCode}
               onSubmit={() => void submit()}
             />
+            {canUseKey ? (
+              <Button
+                size="sm"
+                variant="outline"
+                className="self-start"
+                disabled={busy}
+                onClick={() =>
+                  void actions
+                    .confirmWithKey()
+                    .then(({ token }) => submit(token))
+                    .catch((err: unknown) => setError(describeMfaError(err, t)))
+                }
+              >
+                {t("security.confirmWithKey")}
+              </Button>
+            ) : null}
             <div className="flex justify-end gap-2">
               <Button variant="ghost" onClick={close}>
                 {t("shell.cancel")}
@@ -278,6 +318,12 @@ function SessionsSection() {
       ),
     },
     { key: "ip", header: t("security.sessionIp"), width: "9rem", cell: (s) => s.ip || "—" },
+    {
+      key: "method",
+      header: t("security.sessionMethod"),
+      width: "11rem",
+      cell: (s) => describeSignInMethod(s.signInMethod, t) || "—",
+    },
     {
       key: "tenant",
       header: t("security.sessionTenant"),

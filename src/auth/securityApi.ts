@@ -36,6 +36,9 @@ export type SecurityKey = {
  *  than metap 1.1, so read it as `status.webauthn ?? []`. */
 export type MfaStatus = {
   enabled: boolean;
+  /** An authenticator app is set up (`enabled` is also true with only security keys). Absent from a
+   *  server older than metap 1.1, where `enabled` means exactly this. */
+  totp?: boolean;
   recoveryCodesLeft: number;
   webauthn?: SecurityKey[];
 };
@@ -95,9 +98,12 @@ export function useAccountSecurityActions() {
     beginMfaEnrollment: () => apiFetch<MfaEnrollment>("/me/mfa/enrollment", post()),
     /** Turns MFA on; the recovery codes come back once, here. */
     async confirmMfaEnrollment(code: string): Promise<string[]> {
-      const r = await apiFetch<{ codes: string[] }>("/me/mfa/enrollment/confirm", post({ code }));
+      const r = await apiFetch<{ codes?: string[] | null }>(
+        "/me/mfa/enrollment/confirm",
+        post({ code }),
+      );
       void refreshMfa();
-      return r.codes;
+      return r.codes ?? [];
     },
     async disableMfa(code: string) {
       await apiFetch("/me/mfa/disable", post({ code }));

@@ -129,7 +129,10 @@ export function MfaEnrollmentFlow({
     setBusy(true);
     setError(null);
     try {
-      setCodes(await confirm(code));
+      const issued = await confirm(code);
+      // A person who already has recovery codes (from a security key) gets none new.
+      if (issued.length === 0) onDone();
+      else setCodes(issued);
     } catch (err) {
       setError(describeMfaError(err, t));
     } finally {
