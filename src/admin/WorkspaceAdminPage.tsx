@@ -21,6 +21,7 @@ import {
   SheetTitle,
   Skeleton,
   StickyActionBar,
+  Textarea,
   Tabs,
   TabsContent,
   TabsList,
@@ -53,6 +54,8 @@ import {
   useTenantConfigActions,
   type ApiKey,
   type ConfigItem,
+  AAGUID_PATTERN,
+  MAX_ALLOWED_AAGUIDS,
   type CreatedApiKey,
   type ServiceAccount,
 } from "./workspaceAdminApi";
@@ -178,7 +181,28 @@ type SecurityDraft = {
   passwordMinLength: number;
   sessionTtlMinutes: number;
   apiKeyMaxLifetimeDays: number;
+  webauthnEnabled: boolean;
+  passkeyLoginEnabled: boolean;
+  webauthnAllowSyncedKeys: boolean;
+  /** One AAGUID per line, as typed; parsed and checked on save. */
+  allowedAaguids: string;
 };
+
+/** The AAGUIDs typed one per line (blank lines dropped, lower-cased), and the first that is not one. */
+function parseAaguids(text: string): { list: string[]; invalid: string | null } {
+  const list = text
+    .split(/[\s,]+/)
+    .map((line) => line.trim().toLowerCase())
+    .filter(Boolean);
+  return {
+    list,
+    invalid: list.find((id) => !AAGUID_PATTERN.test(id)) ?? null,
+  };
+}
+
+function sameList(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((id, i) => id === b[i]);
+}
 
 function readDraft(items: ConfigItem[]): SecurityDraft {
   const value = (key: string) => items.find((item) => item.key === key)?.value;
@@ -187,6 +211,14 @@ function readDraft(items: ConfigItem[]): SecurityDraft {
     passwordMinLength: Number(value(SECURITY_KEYS.passwordMinLength) ?? 8),
     sessionTtlMinutes: Math.round(Number(value(SECURITY_KEYS.sessionTtlSeconds) ?? 3600) / 60),
     apiKeyMaxLifetimeDays: Number(value(SECURITY_KEYS.apiKeyMaxLifetimeDays) ?? 0),
+    // Absent or anything but false reads as on: these default to true on the backend.
+    webauthnEnabled: value(SECURITY_KEYS.webauthnEnabled) !== false,
+    passkeyLoginEnabled: value(SECURITY_KEYS.passkeyLoginEnabled) !== false,
+    webauthnAllowSyncedKeys: value(SECURITY_KEYS.webauthnAllowSyncedKeys) !== false,
+    allowedAaguids: (() => {
+      const raw = value(SECURITY_KEYS.webauthnAllowedAaguids);
+      return Array.isArray(raw) ? raw.map(String).join("\n") : "";
+    })(),
   };
 }
 
@@ -218,8 +250,27 @@ function SecurityForm({ items, saved }: { items: ConfigItem[]; saved: SecurityDr
     changes.push([SECURITY_KEYS.sessionTtlSeconds, draft.sessionTtlMinutes * 60]);
   if (draft.apiKeyMaxLifetimeDays !== saved.apiKeyMaxLifetimeDays)
     changes.push([SECURITY_KEYS.apiKeyMaxLifetimeDays, draft.apiKeyMaxLifetimeDays]);
+  if (draft.webauthnEnabled !== saved.webauthnEnabled)
+    changes.push([SECURITY_KEYS.webauthnEnabled, draft.webauthnEnabled]);
+  if (draft.passkeyLoginEnabled !== saved.passkeyLoginEnabled)
+    changes.push([SECURITY_KEYS.passkeyLoginEnabled, draft.passkeyLoginEnabled]);
+  if (draft.webauthnAllowSyncedKeys !== saved.webauthnAllowSyncedKeys)
+    changes.push([SECURITY_KEYS.webauthnAllowSyncedKeys, draft.webauthnAllowSyncedKeys]);
+  const aaguids = parseAaguids(draft.allowedAaguids);
+  const savedAaguids = parseAaguids(saved.allowedAaguids);
+  if (!sameList(aaguids.list, savedAaguids.list))
+    changes.push([SECURITY_KEYS.webauthnAllowedAaguids, aaguids.list]);
+  const aaguidError = aaguids.invalid
+    ? t("workspace.aaguidInvalid", { value: aaguids.invalid })
+    : aaguids.list.length > MAX_ALLOWED_AAGUIDS
+      ? t("workspace.aaguidTooMany", { max: MAX_ALLOWED_AAGUIDS })
+      : null;
 
   async function save() {
+    if (aaguidError) {
+      setError(aaguidError);
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -316,6 +367,67 @@ function SecurityForm({ items, saved }: { items: ConfigItem[]; saved: SecurityDr
             value={draft.apiKeyMaxLifetimeDays}
             onChange={(apiKeyMaxLifetimeDays) => setDraft({ ...draft, apiKeyMaxLifetimeDays })}
           />
+        </SettingsRow>
+      </SettingsSection>
+      <SettingsSection
+        title={t("workspace.securityKeysTitle")}
+        description={t("workspace.securityKeysDescription")}
+      >
+        <SettingsRow
+          label={t("workspace.webauthnEnabled")}
+          description={t("workspace.webauthnEnabledHint")}
+          meta={defaultHint(SECURITY_KEYS.webauthnEnabled)}
+        >
+          <Toggle
+            checked={draft.webauthnEnabled}
+            onCheckedChange={(webauthnEnabled) => setDraft({ ...draft, webauthnEnabled })}
+            aria-label={t("workspace.webauthnEnabled")}
+          />
+        </SettingsRow>
+        <SettingsRow
+          label={t("workspace.passkeyLoginEnabled")}
+          description={t("workspace.passkeyLoginEnabledHint")}
+          meta={defaultHint(SECURITY_KEYS.passkeyLoginEnabled)}
+        >
+          <Toggle
+            checked={draft.passkeyLoginEnabled}
+            disabled={!draft.webauthnEnabled}
+            onCheckedChange={(passkeyLoginEnabled) => setDraft({ ...draft, passkeyLoginEnabled })}
+            aria-label={t("workspace.passkeyLoginEnabled")}
+          />
+        </SettingsRow>
+        <SettingsRow
+          label={t("workspace.allowSyncedKeys")}
+          description={t("workspace.allowSyncedKeysHint")}
+          meta={defaultHint(SECURITY_KEYS.webauthnAllowSyncedKeys)}
+        >
+          <Toggle
+            checked={draft.webauthnAllowSyncedKeys}
+            disabled={!draft.webauthnEnabled}
+            onCheckedChange={(webauthnAllowSyncedKeys) =>
+              setDraft({ ...draft, webauthnAllowSyncedKeys })
+            }
+            aria-label={t("workspace.allowSyncedKeys")}
+          />
+        </SettingsRow>
+        <SettingsRow
+          label={t("workspace.allowedAaguids")}
+          description={t("workspace.allowedAaguidsHint")}
+          meta={defaultHint(SECURITY_KEYS.webauthnAllowedAaguids)}
+        >
+          <div className="flex w-80 max-w-full flex-col gap-1">
+            <Textarea
+              rows={4}
+              className="font-mono text-xs"
+              aria-label={t("workspace.allowedAaguids")}
+              aria-invalid={aaguidError ? true : undefined}
+              placeholder="ee882879-721c-4913-9775-3dfcce97072a"
+              disabled={!draft.webauthnEnabled}
+              value={draft.allowedAaguids}
+              onChange={(e) => setDraft({ ...draft, allowedAaguids: e.target.value })}
+            />
+            {aaguidError ? <span className="text-xs text-destructive">{aaguidError}</span> : null}
+          </div>
         </SettingsRow>
       </SettingsSection>
       <StickyActionBar
@@ -538,7 +650,7 @@ function ApiKeysPanel({ account }: { account: ServiceAccount }) {
       {created ? <NewKeyNotice created={created} onDismiss={() => setCreated(null)} /> : null}
       {error ? <ApiErrorMessage error={error} /> : null}
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">{t("workspace.keysTitle")}</h3>
+        <h3 className="text-sm font-semibold">{t("workspace.securityKeysTitle")}</h3>
         <Button size="sm" onClick={() => setCreating(true)}>
           {t("workspace.keyCreate")}
         </Button>
