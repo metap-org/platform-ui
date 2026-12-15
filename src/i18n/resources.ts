@@ -427,6 +427,22 @@ const en = {
     apiKeysDescription: "Limits for the keys of service accounts.",
     apiKeyMaxLifetime: "Longest key lifetime (days)",
     apiKeyMaxLifetimeHint: "0 = no limit. With a limit, every new key must expire within it.",
+    securityKeysTitle: "Security keys and passkeys",
+    securityKeysDescription: "Checked when a member adds a key. Keys already added stay.",
+    webauthnEnabled: "Allow security keys",
+    webauthnEnabledHint:
+      "Off: members cannot add keys and sign-in does not offer them; recovery codes still work.",
+    passkeyLoginEnabled: "Sign in with a passkey",
+    passkeyLoginEnabledHint:
+      "Lets members sign in with a passkey and no password. Enforced SSO closes it too.",
+    allowSyncedKeys: "Allow synced passkeys",
+    allowSyncedKeysHint:
+      "Off: only keys bound to one device (a hardware key), not passkeys synced to a phone or password manager.",
+    allowedAaguids: "Allowed key models",
+    allowedAaguidsHint: "Authenticator models (AAGUIDs), one per line. Empty: any model.",
+    aaguidInvalid:
+      '"{{value}}" is not an AAGUID (a UUID such as ee882879-721c-4913-9775-3dfcce97072a).',
+    aaguidTooMany: "At most {{max}} key models.",
     usingDefault: "Default",
     resetToDefault: "Reset to default",
     save: "Save",
@@ -577,7 +593,8 @@ const en = {
     wrongPassword: "The password is not right.",
     accountLocked: "Too many wrong attempts. Try again later.",
     ssoRequired: "This workspace signs in through its identity provider.",
-    serviceBusy: "Too many sign-ins are waiting. Try again in a moment.",
+    keyNotAllowed:
+      "This workspace does not accept that kind of key. Ask an admin which keys it allows.",
     signInMethod: {
       password: "Password",
       password_code: "Password and code",
@@ -1560,6 +1577,22 @@ const vi = {
     apiKeyMaxLifetime: "Hạn dùng tối đa của key (ngày)",
     apiKeyMaxLifetimeHint:
       "0 = không giới hạn. Có giới hạn thì mọi key mới phải hết hạn trong khoảng đó.",
+    securityKeysTitle: "Khoá bảo mật và passkey",
+    securityKeysDescription: "Kiểm khi thành viên thêm khoá. Khoá đã thêm vẫn giữ nguyên.",
+    webauthnEnabled: "Cho phép khoá bảo mật",
+    webauthnEnabledHint:
+      "Tắt: thành viên không thêm được khoá và đăng nhập không đề nghị khoá; mã khôi phục vẫn dùng được.",
+    passkeyLoginEnabled: "Đăng nhập bằng passkey",
+    passkeyLoginEnabledHint:
+      "Cho thành viên đăng nhập bằng passkey, không cần mật khẩu. SSO bắt buộc cũng chặn cách này.",
+    allowSyncedKeys: "Cho phép passkey đồng bộ",
+    allowSyncedKeysHint:
+      "Tắt: chỉ nhận khoá gắn một thiết bị (khoá phần cứng), không nhận passkey đồng bộ qua điện thoại hay trình quản lý mật khẩu.",
+    allowedAaguids: "Mẫu khoá được phép",
+    allowedAaguidsHint: "Mẫu authenticator (AAGUID), mỗi dòng một mẫu. Để trống: nhận mọi mẫu.",
+    aaguidInvalid:
+      '"{{value}}" không phải AAGUID (một UUID như ee882879-721c-4913-9775-3dfcce97072a).',
+    aaguidTooMany: "Tối đa {{max}} mẫu khoá.",
     usingDefault: "Mặc định",
     resetToDefault: "Về mặc định",
     save: "Lưu",
@@ -1712,7 +1745,7 @@ const vi = {
     wrongPassword: "Mật khẩu không đúng.",
     accountLocked: "Sai quá nhiều lần. Hãy thử lại sau.",
     ssoRequired: "Không gian làm việc này đăng nhập qua nhà cung cấp danh tính.",
-    serviceBusy: "Đang có quá nhiều lượt đăng nhập chờ. Hãy thử lại sau giây lát.",
+    keyNotAllowed: "Workspace này không nhận loại khoá đó. Hãy hỏi admin loại khoá được phép.",
     signInMethod: {
       password: "Mật khẩu",
       password_code: "Mật khẩu và mã",

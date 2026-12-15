@@ -338,8 +338,8 @@ export function describeMfaError(err: unknown, t: TFunction): string {
       return t("security.accountLocked");
     case "sso_required":
       return t("security.ssoRequired");
-    case "service_busy":
-      return t("security.serviceBusy");
+    case "webauthn_key_not_allowed":
+      return t("security.keyNotAllowed");
     case "mfa_invalid_code":
       return t("security.invalidCode");
     case "mfa_challenge":

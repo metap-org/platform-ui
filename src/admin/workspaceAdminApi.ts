@@ -20,7 +20,16 @@ export const SECURITY_KEYS = {
   passwordMinLength: "auth.passwordMinLength",
   sessionTtlSeconds: "auth.sessionTtlSeconds",
   apiKeyMaxLifetimeDays: "auth.apiKeyMaxLifetimeDays",
+  webauthnEnabled: "auth.webauthnEnabled",
+  passkeyLoginEnabled: "auth.passkeyLoginEnabled",
+  webauthnAllowSyncedKeys: "auth.webauthnAllowSyncedKeys",
+  webauthnAllowedAaguids: "auth.webauthnAllowedAaguids",
 } as const;
+
+/** An authenticator model id (AAGUID) as the backend takes it: a UUID. */
+export const AAGUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** The backend's cap on `auth.webauthnAllowedAaguids`. */
+export const MAX_ALLOWED_AAGUIDS = 100;
 
 export const SECURITY_LIMITS = {
   passwordMinLength: { min: 8, max: 128 },
