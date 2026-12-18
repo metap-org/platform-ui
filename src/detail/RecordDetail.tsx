@@ -203,8 +203,7 @@ export function RecordDetail({
           </h2>
         </div>
         {/* Both actions are gated on the capabilities the server already sent with this very
-            record, rather than offered unconditionally and left to fail with a 403 — see
-            `docs/audits/02-auth-permission-workflow-diagram-audit.md` finding B1. Disabled with a
+            record, rather than offered unconditionally and left to fail with a 403. Disabled with a
             reason, not hidden, matching how `TransitionButtons` presents a blocked transition. */}
         <div className="flex items-center gap-2">
           {record.capabilities.canUpdate ? (

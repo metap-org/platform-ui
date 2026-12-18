@@ -96,13 +96,14 @@ function WorkflowCell({
       />
       <Popover>
         <PopoverTrigger asChild>
-          <button
-            type="button"
-            className="rounded px-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+          <Button
+            variant="ghost"
+            size="xs"
+            className="text-muted-foreground"
             aria-label={t("admin.rolePermissions.workflowPick")}
           >
             {allowed}/{total} ▾
-          </button>
+          </Button>
         </PopoverTrigger>
         <PopoverContent align="end" className="w-60">
           <div className="flex flex-col gap-2">
@@ -133,14 +134,15 @@ function AdvancedMarker({ policies, href }: { policies: RolePolicy[]; href: stri
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button
-          type="button"
-          className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary hover:bg-primary/20"
+        <Button
+          variant="ghost"
+          size="xs"
+          className="w-6 rounded-full bg-primary/10 px-0 text-[11px] font-semibold text-primary hover:bg-primary/20 hover:text-primary"
           aria-label={t("admin.rolePermissions.advancedCount", { count: policies.length })}
           title={t("admin.rolePermissions.advancedCount", { count: policies.length })}
         >
           {policies.length}
-        </button>
+        </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80">
         <div className="flex flex-col gap-2 text-sm">
@@ -289,16 +291,17 @@ const PermissionGroup = memo(
     return (
       <div className="border-b border-border last:border-b-0">
         <div className={`${GRID} bg-muted/40 px-3 py-1.5`}>
-          <button
-            type="button"
-            className="flex items-center gap-1.5 text-left font-semibold"
+          <Button
+            variant="ghost"
+            size="xs"
+            className="justify-start gap-1.5 px-0 text-sm font-semibold hover:bg-transparent"
             aria-expanded={!collapsed}
             onClick={() => onToggle(group)}
           >
             <span className="text-xs text-muted-foreground">{collapsed ? "▸" : "▾"}</span>
             {group}
             <span className="text-xs font-normal text-muted-foreground">({members.length})</span>
-          </button>
+          </Button>
           <Select
             lazy
             className="h-7 px-2 text-xs"

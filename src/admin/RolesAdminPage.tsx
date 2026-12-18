@@ -33,6 +33,7 @@ import {
   toast,
 } from "@metap/ui";
 import { useTranslation } from "react-i18next";
+import { formatDateTime } from "../lib/dates";
 import { useSearchParams } from "react-router-dom";
 import { ApiError, apiFetch } from "../api/client";
 import { ApiErrorMessage } from "../api/ApiErrorMessage";
@@ -303,7 +304,7 @@ function RoleInfo({ role, onDeleted }: { role: AdminRole; onDeleted: () => void 
       {role.updatedAt ? (
         <p className="text-xs text-muted-foreground">
           {t("admin.roles.updatedAt", {
-            when: new Date(role.updatedAt).toLocaleString(i18n.language),
+            when: formatDateTime(role.updatedAt, i18n.language),
           })}
         </p>
       ) : null}

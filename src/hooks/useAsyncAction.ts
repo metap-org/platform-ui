@@ -4,8 +4,7 @@ import { toast } from "@metap/ui";
 /** Wraps 1+ async actions in a page/component with a single shared `busy` flag + generic
  *  destructive-toast error handling — the `setBusy(true) -> try -> catch(toast) -> finally
  *  setBusy(false)` shell found repeated ~16 times across `metap-demo-waf`
- *  (`platform-ui/docs/audits/03-waf-demo-component-placement-audit.md` finding #6,
- *  the original feature brief). Deliberately NOT a replacement for
+ *. Deliberately NOT a replacement for
  *  `useApiMutation` — most of those call sites go through imperative API functions, not a
  *  REST mutation hook, so this fills a gap `useApiMutation` doesn't reach rather than duplicating
  *  it.

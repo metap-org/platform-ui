@@ -80,7 +80,7 @@ type EdgeGeometry = { path: string; labelX: number; labelY: number };
  * every node — because SVG has no `z-index`: paint order *is* stacking order. An earlier version
  * drew each edge's path and an opaque label background together in one pass, before the nodes,
  * which meant a later edge's label box erased an earlier edge's arrow and every node erased any
- * edge crossing it (`docs/audits/02-auth-permission-workflow-diagram-audit.md`, findings A1-A5).
+ * edge crossing it.
  */
 export function WorkflowDiagram({
   workflow,
@@ -260,7 +260,7 @@ export function WorkflowDiagram({
 
   /** One entry per transition, geometry resolved. `spread` fans apart transitions that share the
    * same `(from, to)` pair — without it they resolve to byte-identical paths and labels, so N
-   * parallel transitions look like exactly one (finding A5). */
+   * parallel transitions look like exactly one. */
   const edges = useMemo(() => {
     // Keyed on the UNORDERED pair: `a -> b` and `b -> a` between two nodes in the same column both
     // resolve to the same sideways bow, so grouping by the ordered pair would leave each thinking
@@ -294,7 +294,7 @@ export function WorkflowDiagram({
           // `action` alone is NOT unique across a workflow — the backend resolves a transition by
           // `(action, from_state)` (`metap-workflow`'s `find_transition`, and its
           // `find_transition_matches_on_action_and_from_state` test), so the same action name may
-          // legitimately fire from several states (finding A6).
+          // legitimately fire from several states.
           key: `${transition.from}|${transition.to}|${transition.action}`,
           transition,
           geometry: edgeGeometry(from, to, spread, seen),
@@ -560,7 +560,7 @@ function orthogonal(p0: Point, c1: Point, c2: Point, p3: Point, labelDy: number)
  * Routes one edge so that no part of it is drawn over a node box. Four cases, picked by how the
  * two nodes sit relative to each other — the previous single formula had a backward edge's control
  * point at `from.x + 144` against a node `168` wide, i.e. *inside* the box it started from, which
- * put ~93% of that edge under a node (finding A2).
+ * put ~93% of that edge under a node.
  *
  * Parallel edges (same `from` and `to`) are fanned apart by two different measures, because the
  * four routes are not all symmetric: `spread` is centred on `0` (`±0.5`, `±1`, ... outward both
@@ -580,7 +580,7 @@ function edgeGeometry(
     // Rectangular loop over the top of the node: up from the top edge, across, back down —
     // already 3 axis-aligned segments, nothing to change for orthogonal routing. The old code
     // sent this through the backward-edge branch, where it collapsed into the node's own
-    // bounding box and vanished completely (finding A3).
+    // bounding box and vanished completely.
     const lift = 26 + ordinal * 10;
     const left = from.x + NODE_WIDTH * 0.32;
     const right = from.x + NODE_WIDTH * 0.68;
@@ -633,7 +633,7 @@ function edgeGeometry(
   }
 
   // Everything else — a backward edge, or a forward one that skips a column (which used to run
-  // dead straight through whatever node sat in between, finding A4). Drop into the row gutter
+  // dead straight through whatever node sat in between). Drop into the row gutter
   // below both nodes, run across, come back up into the target's bottom edge. Leaving and entering
   // through the bottom keeps the whole route clear of both boxes — already 3 axis-aligned
   // segments (down, across, up), nothing to change here either.

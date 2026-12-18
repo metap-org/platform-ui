@@ -1,6 +1,16 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Badge, Input, Select, Spinner, Tabs, TabsContent, TabsList, TabsTrigger } from "@metap/ui";
+import {
+  Badge,
+  Input,
+  Select,
+  SelectableItem,
+  Spinner,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@metap/ui";
 import { useTranslation } from "react-i18next";
 import { ApiErrorMessage } from "../api/ApiErrorMessage";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
@@ -71,12 +81,7 @@ function RolesView({
           <ul className="flex max-h-[calc(100vh-260px)] flex-col overflow-auto rounded-md border border-border">
             {(roles ?? []).map((r) => (
               <li key={r.name} className="border-b border-border last:border-b-0">
-                <button
-                  type="button"
-                  aria-current={r.name === current ? "true" : undefined}
-                  onClick={() => onSelect(r.name)}
-                  className={`flex w-full flex-col items-start gap-0.5 px-3 py-2 text-left text-sm hover:bg-muted/40${r.name === current ? " bg-primary/10" : ""}`}
-                >
+                <SelectableItem selected={r.name === current} onClick={() => onSelect(r.name)}>
                   <span className="flex w-full items-center gap-1.5">
                     <span className="truncate font-medium">{roleDisplayName(r)}</span>
                     {r.builtin ? (
@@ -90,7 +95,7 @@ function RolesView({
                     {t("admin.roles.policyCount", { count: r.policyCount })} ·{" "}
                     {t("admin.roles.memberCount", { count: r.userCount })}
                   </span>
-                </button>
+                </SelectableItem>
               </li>
             ))}
           </ul>
@@ -241,8 +246,7 @@ function PoliciesAdminPageContent({ permissionGroups }: PoliciesAdminPageProps) 
 /** Self-gated on the `admin` role rather than trusting every consumer to gate the route: the
  * content fires admin-only requests from its very first render, so an ungated non-admin would
  * otherwise watch the page assemble itself and then fill with 403 alerts. `AdminOnly` keeps it
- * unmounted until roles resolve and pass (`docs/audits/02-auth-permission-workflow-diagram-audit.md`
- * finding B6). */
+ * unmounted until roles resolve and pass. */
 export function PoliciesAdminPage(props: PoliciesAdminPageProps) {
   return (
     <AdminOnly>

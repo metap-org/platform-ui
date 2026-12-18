@@ -73,14 +73,14 @@ export function readCsrfCookie(): string | null {
 export const CSRF_HEADER_NAME = "X-CSRF-Token";
 
 /** No `token` parameter (removed 2026-09-03, alongside the backend's move to cookie-based
- * sessions — `docs/audits/02-auth-permission-workflow-diagram-audit.md`'s follow-up). The session
+ * sessions). The session
  * is a `HttpOnly` cookie the browser attaches on its own; `credentials: "include"` is what makes
  * `fetch` actually send (and store, on `/auth/login`'s response) it — the default of
  * `"same-origin"` would still work for a same-origin dev proxy, but not once the frontend and API
  * are on genuinely different origins, which `credentials: "include"` handles either way.
  *
  * The CSRF header is attached to **every** request whenever the cookie exists, not only to
- * mutating ones (changed 2026-09-03 for the backend's audit 04 A#4 fix). Sending it on a safe
+ * mutating ones (changed 2026-09-03). Sending it on a safe
  * request costs nothing — the server exempts those methods and never looks at it — while the
  * previous method-based filter meant a *credential-issuing* `GET` like `/auth/token` could not be
  * CSRF-gated server-side without the frontend silently breaking. Keeping the rule "attach it if we

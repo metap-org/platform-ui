@@ -150,8 +150,7 @@ export type ShellNavItem = {
   icon?: ReactNode;
   /** Hidden unless the current user holds one of these roles; visible to everyone if omitted **or
    * empty**. An empty array reads as "no role requirement", not "no one may see this" — the latter
-   * was the old behavior purely because `[]` is truthy in JS, which nothing intended
-   * (`docs/audits/02-auth-permission-workflow-diagram-audit.md` finding B7). */
+   * was the old behavior purely because `[]` is truthy in JS, which nothing intended. */
   roles?: string[];
   /** Hidden when the access map says the caller may not `entityAction` (default `read`) this
    * entity — entity-level policy, so an entry does not lead to a screen that would only answer 403.

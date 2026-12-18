@@ -12,7 +12,7 @@ export type NavigationAdapter = {
   /** `options.replace` swaps the current history entry instead of pushing a new one. Added
    * 2026-09-03 for `OidcCallbackPage`: the callback URL carries the minted JWT in its fragment, so
    * pushing would leave `/auth/callback#token=<JWT>` sitting in session history for the Back
-   * button to return to (`docs/audits/02-auth-permission-workflow-diagram-audit.md` finding B3).
+   * button to return to.
    * Optional, so an existing hand-rolled adapter that ignores it still type-checks and behaves as
    * before — `react-router`'s `useNavigate` accepts the same shape, so
    * `ReactRouterNavigationProvider` gets it for free. */

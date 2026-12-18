@@ -11,8 +11,7 @@ export const EVERYONE_ROLE = "__everyone__";
  *  `Set<"role::action">` (the earlier shape) specifically so toggling one role's cell only ever
  *  replaces *that* role's `Set` — every other role's `Set` keeps its old reference, which lets
  *  `PermissionMatrix`'s row component be `memo`-wrapped without re-rendering the whole matrix per
- *  checkbox click (audit `platform-ui/docs/audits/01-frontend-performance-audit.md`, finding #2:
- *  a few dozen roles × ~10 actions worth of checkboxes were all re-rendering on every click). */
+ *  checkbox click. */
 export type DesiredState = Map<string, Set<string>>;
 
 /** Stable shared reference for "this role has nothing checked" — never mutated, only ever read,

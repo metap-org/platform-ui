@@ -32,8 +32,7 @@ function allStates(workflow: EntityWorkflow): string[] {
  * A state the BFS can't reach (a disconnected component, or a `terminalStates` entry no reachable
  * transition points at) is **not** dropped — it lands in one extra trailing column. Dropping it is
  * what the previous version did, and it silently hid part of the workflow from both views: no
- * position meant no node rendered and every edge touching it skipped without a word
- * (`docs/audits/02-auth-permission-workflow-diagram-audit.md` finding A7). */
+ * position meant no node rendered and every edge touching it skipped without a word. */
 export function computeLevels(workflow: EntityWorkflow): Map<string, number> {
   const adjacency = new Map<string, string[]>();
   for (const transition of workflow.transitions) {

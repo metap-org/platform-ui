@@ -29,7 +29,7 @@ export function useTenantUsers(enabled: boolean = true): TenantUser[] {
  * `userId` against the **whole tenant user list** — one `GET /users` for every user in the tenant,
  * re-fetched on every window focus, from `AppShellLayout` (i.e. on every page) just to render one
  * address in the header. Fine at a handful of users, badly wasteful past that
- * (`docs/audits/02-auth-permission-workflow-diagram-audit.md` finding B8).
+ *.
  *
  * `GET /auth/me` now returns `email` directly (2026-09-03), so the common path costs nothing
  * beyond the `useCurrentUser()` call every consumer already makes. The tenant-list lookup stays as

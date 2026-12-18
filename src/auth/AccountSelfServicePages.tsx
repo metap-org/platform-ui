@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Alert, Button, Input, Spinner } from "@metap/ui";
 import { useTranslation } from "react-i18next";
+import { formatDateTime } from "../lib/dates";
 import { ApiError } from "../api/client";
 import { useNavigationAdapter } from "../navigation/NavigationContext";
 import { useAuth } from "./AuthContext";
@@ -175,7 +176,7 @@ export function AcceptInvitePage() {
             {t("account.acceptSubmit", { tenant })}
           </Button>
           <p className="text-xs text-muted-foreground">
-            {t("account.expiresAt", { when: new Date(info.expiresAt).toLocaleString() })}
+            {t("account.expiresAt", { when: formatDateTime(info.expiresAt) })}
           </p>
         </>
       )}
