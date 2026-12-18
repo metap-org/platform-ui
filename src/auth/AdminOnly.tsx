@@ -15,7 +15,7 @@ const ADMIN_ROLE = "admin";
  * comes back 403. Purely presentational — the server enforces the real boundary either way (see
  * `Can`'s doc comment); this exists so the four admin pages this package exports don't depend on
  * every consumer remembering to gate the route themselves
- * (`docs/audits/02-auth-permission-workflow-diagram-audit.md` finding B6).
+ *.
  *
  * Distinct from `Can` in one way that matters: roles arrive asynchronously via `GET /auth/me`, and
  * `Can` treats "still loading" as "not allowed" — correct for hiding a button, wrong for a whole

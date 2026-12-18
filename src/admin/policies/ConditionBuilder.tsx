@@ -19,9 +19,7 @@ export function ConditionBuilder({
   onChange: (next: PolicyCondition | null) => void;
   subject: "context" | "record";
   // `Pick`, not the full `EntitySummary` — this builder (and everything it delegates to) only
-  // ever reads `.fields`, and reuse for a workflow guard editor (a different `entity` shape
-  // entirely — a low-code draft, not a fetched `EntitySummary`) is otherwise blocked on
-  // satisfying properties it never touches. See the original feature brief.
+  // ever reads `.fields`, so a caller with only a field list (a workflow guard editor) can reuse it.
   entity: Pick<EntitySummary, "fields">;
 }) {
   const { t } = useTranslation();

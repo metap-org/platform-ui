@@ -11,8 +11,7 @@ type AuthContextValue = {
   /** `"unknown"` until the initial `GET /auth/me` check resolves (once per app load — react-query
    *  dedupes this against any other `["currentUser"]` consumer, e.g. `useCurrentUser`, so it's
    *  never a second network call). Every protected `useApiQuery`/`useApiMutation`/etc. gates on
-   *  `status === "authenticated"`, same role `token !== null` played before the cookie migration
-   *  (`docs/audits/02-auth-permission-workflow-diagram-audit.md`'s follow-up, 2026-09-03). */
+   *  `status === "authenticated"`, same role `token !== null` played before the cookie migration. */
   status: AuthStatus;
   /** Call once the backend has already set the session cookie (a successful `POST /auth/login`)
    *  so the rest of the app treats the caller as signed in immediately, instead of waiting on the

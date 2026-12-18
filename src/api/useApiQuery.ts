@@ -10,9 +10,7 @@ type ApiQueryOptions<TFetched> = {
   /** How long fetched data stays "fresh" (no automatic background refetch on remount/window
    *  focus) — omit for the React Query default (`0`, i.e. always refetch). Pass `Infinity` for
    *  data that only ever changes via an explicit action this app already invalidates on (e.g.
-   *  `useEntity`/`useEntities` — entity metadata never changes mid-session except through the
-   *  low-code publish/rollback/enable actions in `adminApi.ts`, which invalidate these same query
-   *  keys directly rather than relying on a timed re-fetch). */
+   *  `useEntity`/`useEntities` — entity metadata is fixed at server start). */
   staleTime?: number;
   /** Seeds the query with data already sitting in another query's cache, skipping the network
    *  request entirely when it's available — same shape `TFetched` the real fetch would produce.

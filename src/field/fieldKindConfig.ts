@@ -29,8 +29,7 @@ function formatNumber(value: unknown): string {
  *  one entry here instead of finding and editing every `switch (kind)` in the package. Also keeps
  *  this file exhaustive over `FieldKind` the same way the old `switch` was: TypeScript errors if a
  *  key is missing (`Record<FieldKind, ...>`), same guarantee a non-exhaustive `switch` doesn't
- *  give. See `platform-ui/docs/audits/01-frontend-performance-audit.md` finding #7 — a low-code
- *  UI builder will want to enumerate "available widgets" dynamically, which a `switch` can't do. */
+ *  give. */
 const FORMATTERS: Record<FieldKind, (value: unknown) => string> = {
   number: formatNumber,
   money: formatNumber,

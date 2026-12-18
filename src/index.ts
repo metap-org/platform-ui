@@ -1,15 +1,7 @@
 export * from "./admin/adminApi";
 export * from "./admin/userAdminApi";
 export * from "./admin/CronJobsAdminPage";
-export * from "./admin/lowCodeControlPlane";
-export * from "./admin/LowCodeAuditFeed";
-export * from "./admin/LowCodeDeploymentStatusBadge";
-export * from "./admin/LowCodeEntitiesAdminPage";
-export * from "./admin/LowCodeExportImportPanel";
-export * from "./admin/LowCodeMigrateToDedicatedTableButton";
 export * from "./admin/PoliciesAdminPage";
-export * from "./admin/tenantAdmin";
-export * from "./admin/TenantsAdminPage";
 export * from "./admin/UsersAdminPage";
 export * from "./admin/RolesAdminPage";
 export * from "./admin/roleAdminApi";
@@ -23,15 +15,12 @@ export * from "./api/client";
 export * from "./api/emptyToNull";
 export * from "./api/records";
 export * from "./api/ApiErrorMessage";
-export * from "./api/controlPlaneClient";
 export * from "./api/useApiInfiniteQuery";
 export * from "./api/useApiMutation";
 export * from "./api/useApiQuery";
-export * from "./api/useControlPlaneQuery";
 export * from "./auth/AdminOnly";
 export * from "./auth/AuthContext";
 export * from "./auth/PlatformAdminOnly";
-export * from "./builder/builderStore";
 export * from "./auth/Can";
 export * from "./auth/LoginForm";
 export * from "./auth/AccountSelfServicePages";
@@ -84,7 +73,7 @@ export * from "./workflow/WorkflowStepper";
 export * from "./workflow/WorkflowVisualizeDialog";
 // Exported so a consumer can embed the canvas outside a record's action bar — e.g. an admin screen
 // showing an entity's workflow with no particular record in hand
-// (`docs/audits/02-auth-permission-workflow-diagram-audit.md` finding A11).
+//.
 export * from "./workflow/WorkflowDiagram";
 export * from "./workflow/TransitionButtons";
 export * from "./workflow/layout";

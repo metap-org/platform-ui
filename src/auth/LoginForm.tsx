@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, Button, buttonVariants, Input, Separator } from "@metap/ui";
 import { useTranslation } from "react-i18next";
 import { apiFetch, ApiError } from "../api/client";
@@ -79,6 +79,9 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
   const [setupCodes, setSetupCodes] = useState<string[] | null>(null);
   // Bumped to arm the passkey autofill again after an attempt of the button ended without a sign-in.
   const [autofillRound, setAutofillRound] = useState(0);
+  // The pending autofill (conditional) request, so the passkey button can cancel it first: the
+  // browser allows one WebAuthn request at a time ("A request is already pending").
+  const autofillAbort = useRef<AbortController | null>(null);
   // Where single sign-on starts for the email typed, once looked up (a tenant that enforces SSO
   // refuses the password, and the person needs a way on).
   const [ssoStartUrl, setSsoStartUrl] = useState<string | null>(null);
@@ -163,6 +166,7 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
 
   async function handlePasskey() {
     setError(null);
+    autofillAbort.current?.abort();
     setSubmitting(true);
     try {
       await loginWithPasskey({ tenantId });
@@ -200,6 +204,7 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
     if (secondStep) return;
     let live = true;
     const controller = new AbortController();
+    autofillAbort.current = controller;
     void (async () => {
       if (!(await isConditionalMediationAvailable())) return;
       for (let attempt = 0; live && attempt < 3; attempt += 1) {
@@ -222,6 +227,7 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
     return () => {
       live = false;
       controller.abort();
+      if (autofillAbort.current === controller) autofillAbort.current = null;
     };
     // `finishSignIn` and `t` are recreated on every render; the arming depends on these only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -241,7 +247,7 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
       // `POST /auth/login` sets the session cookie itself (`Set-Cookie`, `HttpOnly`) — this
       // response's own JSON body still carries a bearer token for non-browser callers, but this
       // form has nothing to do with it now that the cookie is what makes every later request
-      // authenticated (`docs/audits/02-auth-permission-workflow-diagram-audit.md`'s follow-up).
+      // authenticated.
       const response = await apiFetch<LoginResponse>("/auth/login", {
         method: "POST",
         body: JSON.stringify({

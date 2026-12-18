@@ -13,7 +13,7 @@ import { useNavigationAdapter } from "../navigation/NavigationContext";
  * That's a change from the original design (2026-09-03): the callback used to hand the minted JWT
  * to the browser as a `#token=...` URL fragment, which this page read, stored, and scrubbed from
  * history. Once the backend moved to cookie-based sessions
- * (`docs/audits/02-auth-permission-workflow-diagram-audit.md`'s follow-up), embedding the token in
+ *, embedding the token in
  * the URL at all — even a fragment immediately wiped — stopped being the best available option:
  * a `Set-Cookie` header on the redirect achieves the same "keep it out of server logs/`Referer`"
  * goal without the token ever touching the address bar or session history in the first place.

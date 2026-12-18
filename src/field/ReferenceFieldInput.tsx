@@ -59,8 +59,7 @@ export function ReferenceFieldInput({
   );
 
   // Small (~11-element) set, so this was never a real cost — memoized only for consistency with
-  // the memoization style used elsewhere (`platform-ui/docs/audits/01-frontend-performance-audit.md`
-  // finding #5).
+  // the memoization style used elsewhere.
   const options = useMemo(() => {
     const map = new Map<string, string>();
     if (currentRecord) {

@@ -402,10 +402,7 @@ function renderReferenceInput({
 }
 
 /** A `FieldKind -> renderer` map rather than a `switch` — same reasoning as
- *  `fieldKindConfig.ts`'s `FORMATTERS`: adding a new `FieldKind` means adding one entry here, and
- *  a future low-code UI builder can enumerate this map's keys to list "available widgets"
- *  instead of parsing a `switch`. See
- *  `platform-ui/docs/audits/01-frontend-performance-audit.md` finding #7. */
+ *  `fieldKindConfig.ts`'s `FORMATTERS`: adding a new `FieldKind` means adding one entry here. */
 const FIELD_INPUT_RENDERERS: Record<
   FieldKind,
   (props: FieldInputRendererProps) => ReactElement | null

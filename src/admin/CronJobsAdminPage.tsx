@@ -816,8 +816,7 @@ function CreateCronJobDialog({
 /** Self-gated on the `admin` role rather than trusting every consumer to gate the route: the
  * `CronJobsAdminPageContent` body below fires `/admin/*` requests from its very first render, so an
  * ungated non-admin would otherwise watch the page assemble itself and then fill with 403 alerts.
- * `AdminOnly` keeps that body unmounted entirely until roles resolve and pass
- * (`docs/audits/02-auth-permission-workflow-diagram-audit.md` finding B6). */
+ * `AdminOnly` keeps that body unmounted entirely until roles resolve and pass. */
 export function CronJobsAdminPage() {
   return (
     <AdminOnly>
