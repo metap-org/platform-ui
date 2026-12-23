@@ -20,6 +20,7 @@ import { relativeTime } from "../lib/dates";
 import { useNavigationAdapter } from "../navigation/NavigationContext";
 import { AdminHistory } from "./AdminHistory";
 import { ConfirmButton } from "./ConfirmButton";
+import { UserScopedRoles, type RoleScope } from "./UserScopedRoles";
 import { useRoles, useUser, useUserAdminActions, useUserAudit } from "./userAdminApi";
 import {
   useActionError,
@@ -38,11 +39,13 @@ export function UserDetail({
   selfId,
   onClose,
   accountSecurityHref,
+  roleScopes = [],
 }: {
   userId: string;
   selfId: string | null;
   onClose: () => void;
   accountSecurityHref: string | null;
+  roleScopes?: RoleScope[];
 }) {
   const { t, i18n } = useTranslation();
   const nav = useNavigationAdapter();
@@ -218,6 +221,10 @@ export function UserDetail({
               ) : null}
             </SettingsRow>
           </SettingsSection>
+
+          {roleScopes.map((scope) => (
+            <UserScopedRoles key={scope.type} user={current} scope={scope} />
+          ))}
 
           {invited ? (
             <SettingsSection title={t("admin.users.invitation")}>

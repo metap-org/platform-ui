@@ -13,12 +13,16 @@ import { useApiQuery } from "../api/useApiQuery";
 
 export type UserStatus = "active" | "disabled" | "invited";
 
+export type ScopedRole = { role: string; scopeType: string; scopeId: string };
+
 export type AdminUserRow = {
   id: string;
   email: string;
   displayName: string;
   status: UserStatus;
   roles: string[];
+  /** Roles held only inside one scope (one store, one zone), on top of `roles`. */
+  scopedRoles: ScopedRole[];
   /** "local", or the external IdP that provisioned the member ("oidc", "oauth2"). */
   authProvider: string;
   hasPassword: boolean;
@@ -69,7 +73,10 @@ export function toAdminRole(role: AdminRole): AdminRole {
 
 /** A member as the REST API sends it, in this app's shape. */
 export function toAdminUser(user: AdminUserRow): AdminUserRow {
-  return emptyToNull(user, ["lastLoginAt", "invitedBy", "invitationExpiresAt"]);
+  return {
+    ...emptyToNull(user, ["lastLoginAt", "invitedBy", "invitationExpiresAt"]),
+    scopedRoles: user.scopedRoles ?? [],
+  };
 }
 
 /** An audit page as the REST API sends it, in this app's shape. */
@@ -227,6 +234,14 @@ export function useUserAdminActions() {
       userMutation(userId, userPath(userId, `/roles/${encodeURIComponent(role)}`), {
         method: "DELETE",
       }),
+    assignScopedRole: (userId: string, grant: ScopedRole) =>
+      userMutation(userId, userPath(userId, "/roles"), post(grant)),
+    revokeScopedRole: (userId: string, { role, scopeType, scopeId }: ScopedRole) =>
+      userMutation(
+        userId,
+        userPath(userId, `/roles/${encodeURIComponent(role)}${query({ scopeType, scopeId })}`),
+        { method: "DELETE" },
+      ),
     async removeUser(id: string) {
       await apiFetch(userPath(id), { method: "DELETE" });
       await refresh(id);

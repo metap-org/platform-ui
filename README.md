@@ -3,7 +3,8 @@
 Bản kế thừa `packages/platform-react` (repo `metap`), build lại UI bằng `@metap/ui` (repo
 `../design-system`, Tailwind + Radix + shadcn-style) thay cho Mantine. Repo riêng, không nằm
 trong pnpm workspace của `metap` — `@metap/ui` được link cục bộ qua `link:../design-system`
-trong lúc cả hai repo cùng phát triển song song (chưa publish package nào lên registry).
+trong lúc cả hai repo cùng phát triển song song. Link đó nằm ở `overrides` của `pnpm-workspace.yaml` nên chỉ có
+tác dụng trong checkout này; gói publish lên npm khai báo `@metap/ui` theo phiên bản.
 
 ## Nguyên tắc kiến trúc
 
@@ -54,6 +55,8 @@ dùng ở portal WAAP:
   chuỗi hash), Chủ sở hữu.
 - `admin/UsersAdminPage.tsx`: panel chi tiết dựng lại (đầu panel, tab Thông tin / Lịch sử, hàng
   setting); vai trò và tên chỉ lưu khi bấm Lưu; tài khoản của chính mình chỉ trỏ sang trang bảo mật.
+  App truyền `roleScopes` (loại scope, entity, nhãn, các vai trò được chọn) thì panel có thêm mục gán vai trò trong từng
+  bản ghi, ví dụ từng store. `platform-ui` không biết tên entity nên không truyền thì không hiện.
 - `admin/CronJobsAdminPage.tsx`: danh sách trên `DataList`, form tạo trong dialog, chi tiết và lịch
   sử chạy trong panel bên phải.
 - `admin/PoliciesAdminPage.tsx`: không có `?role=` thì chọn sẵn vai trò đầu tiên không phải
@@ -72,6 +75,9 @@ pnpm lint
 pnpm format:check
 pnpm generate:types   # sinh src/metadata/generated-types.ts từ backend đang chạy ở :3000
 ```
+
+Publish: `pnpm publish` ở `design-system` trước (tự build), rồi ở đây. Gói chứa nguyên `src/`, nên `content` của Tailwind
+trong app phải có `node_modules/@metap/platform-ui/src`.
 
 Không có bước build: app tiêu thụ (Vite) đọc thẳng `src/`. `@metap/ui` là `link:` tới `../design-system/dist`, nên sau
 khi sửa `design-system` phải build lại nó (`pnpm build` ở đó) trước khi typecheck ở đây.

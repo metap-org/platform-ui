@@ -4,6 +4,7 @@ export * from "./admin/CronJobsAdminPage";
 export * from "./admin/PoliciesAdminPage";
 export * from "./admin/UsersAdminPage";
 export * from "./admin/RolesAdminPage";
+export type { RoleScope } from "./admin/UserScopedRoles";
 export * from "./admin/roleAdminApi";
 export * from "./admin/AdminHistory";
 export * from "./admin/policies/RolePermissionsEditor";

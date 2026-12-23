@@ -3,3 +3,6 @@
 overrides:
   "brace-expansion@2": "^2.1.7"
   "js-yaml@4": "^4.3.2"
+  # Developed next to its sibling. Only this checkout reads this: the published package asks for the
+  # version in package.json.
+  "@metap/ui": "link:../design-system"
