@@ -16,20 +16,23 @@ export function ReferenceFieldInput({
   onChange,
   error,
   disabled,
+  label = field.label + (field.required ? " *" : ""),
+  helperText,
 }: {
   field: EntityField;
   value: unknown;
   onChange: (value: unknown) => void;
   error?: string;
   disabled?: boolean;
+  label?: string;
+  helperText?: string;
 }) {
-  const label = field.label + (field.required ? " *" : "");
-  const helperText = disabled ? "You can't edit this field" : undefined;
   const refEntity = field.refEntity;
   const currentValue = typeof value === "string" ? value : undefined;
 
-  const [searchInput, setSearchInput] = useState("");
-  const debouncedSearch = useDebouncedValue(searchInput, 300);
+  // Null until the person types: then the input shows the name of the record that is chosen.
+  const [searchInput, setSearchInput] = useState<string | null>(null);
+  const debouncedSearch = useDebouncedValue(searchInput ?? "", 300);
 
   // `/api/${refEntity}/*` (REST) doesn't exist since Phase 90 removed REST entity CRUD — found
   // live 2026-09-26, this component was never migrated in Phase 93.
@@ -80,7 +83,9 @@ export function ReferenceFieldInput({
       helperText={helperText}
       options={options}
       value={currentValue}
-      inputValue={searchInput}
+      inputValue={
+        searchInput ?? (currentRecord ? labelFor(currentRecord, field.refDisplayField) : "")
+      }
       onInputChange={setSearchInput}
       onValueChange={(selected) => onChange(selected ?? undefined)}
       error={error}

@@ -44,7 +44,7 @@ export function WorkflowActionBar({
   onTransitioned: (record: RecordDto) => void;
 }) {
   const { t } = useTranslation();
-  const { transitionLabel } = useEntityLabels(entityName);
+  const { transitionLabel, valueLabel } = useEntityLabels(entityName);
   const invalidateRecords = useInvalidateRecords();
   const [actionError, setActionError] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<string | null>(null);
@@ -94,6 +94,7 @@ export function WorkflowActionBar({
             pendingAction={pendingAction}
             onTransition={(action) => void handleTransition(action)}
             transitionLabel={transitionLabel}
+            stateLabel={(state) => valueLabel(workflow.stateField, state)}
           />
         </DialogContent>
       </Dialog>
@@ -106,6 +107,7 @@ export function WorkflowActionBar({
         pendingAction={pendingAction}
         onTransition={(action) => void handleTransition(action)}
         transitionLabel={transitionLabel}
+        stateLabel={(state) => valueLabel(workflow.stateField, state)}
       />
     </div>
   );

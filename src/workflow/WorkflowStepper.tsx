@@ -22,9 +22,12 @@ import { computeLevels, groupByLevel } from "./layout";
 export function WorkflowStepper({
   workflow,
   currentState,
+  valueLabel = (state) => state,
 }: {
   workflow: EntityWorkflow;
   currentState: string;
+  /** Names a state (default: the stored value). */
+  valueLabel?: (state: string) => string;
 }) {
   const columns = useMemo(() => groupByLevel(computeLevels(workflow)), [workflow]);
   const terminalStates = useMemo(() => new Set(workflow.terminalStates), [workflow]);
@@ -46,7 +49,7 @@ export function WorkflowStepper({
                       : "default"
                 }
               >
-                {state}
+                {valueLabel(state)}
               </StepperItem>
             ))}
           </StepperGroup>

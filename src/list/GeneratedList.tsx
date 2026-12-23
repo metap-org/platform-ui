@@ -223,7 +223,7 @@ export function GeneratedList({
 }: GeneratedListProps) {
   const { t } = useTranslation();
   const { confirm, confirmDialog } = useConfirm();
-  const { entityLabel, fieldLabel } = useEntityLabels(entityName);
+  const { entityLabel, fieldLabel, valueLabel } = useEntityLabels(entityName);
   const navAdapter = useNavigationAdapter();
   const invalidateRecords = useInvalidateRecords();
   const { data: entity, isLoading: entityLoading, error: entityError } = useEntity(entityName);
@@ -532,7 +532,10 @@ export function GeneratedList({
         <Select
           className="h-8 px-2 text-xs"
           placeholder={t("common.any")}
-          options={(field.enumValues ?? []).map((value) => ({ value, label: value }))}
+          options={(field.enumValues ?? []).map((value) => ({
+            value,
+            label: valueLabel(fieldName, value),
+          }))}
           value={enumFilters[fieldName] || undefined}
           onValueChange={(value) => {
             setEnumFilters((prev) => ({ ...prev, [fieldName]: value ?? "" }));

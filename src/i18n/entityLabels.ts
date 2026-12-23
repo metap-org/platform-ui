@@ -14,6 +14,13 @@ export type EntityLabelOverrides = {
   entity?: string;
   fields?: Record<string, string>;
   transitions?: Record<string, string>;
+  /** Labels of the values of an enum field, by field name. Also worth filling in for English, as
+   *  the server sends the stored value only (`partially_shipped`). */
+  values?: Record<string, Record<string, string>>;
+  /** Labels of the related views, by their name. */
+  relatedViews?: Record<string, string>;
+  /** Labels of the actions that the entity declares, by their name. */
+  actions?: Record<string, string>;
 };
 
 /** Plain-function form of `entityLabel`/`fieldLabel`/`transitionLabel` for call sites that
@@ -22,6 +29,16 @@ export type EntityLabelOverrides = {
  *  once at the top of the component instead. */
 export function getEntityLabel(locale: string, entityName: string, fallback: string): string {
   return entityLabelOverrides[locale]?.[entityName]?.entity ?? fallback;
+}
+
+/** Plain-function form of `valueLabel`. */
+export function getValueLabel(
+  locale: string,
+  entityName: string,
+  fieldName: string,
+  value: string,
+): string {
+  return entityLabelOverrides[locale]?.[entityName]?.values?.[fieldName]?.[value] ?? value;
 }
 
 export const entityLabelOverrides: Record<string, Record<string, EntityLabelOverrides>> = {

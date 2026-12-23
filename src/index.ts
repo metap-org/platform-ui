@@ -37,6 +37,7 @@ export * from "./admin/workspaceAdvancedApi";
 export * from "./auth/useCurrentUser";
 export * from "./auth/useEntityAccess";
 export * from "./auth/useTenantUsers";
+export * from "./detail/ActionDialog";
 export * from "./detail/recordCapabilities";
 export * from "./detail/RecordDetail";
 export * from "./detail/RecordWorkspace";

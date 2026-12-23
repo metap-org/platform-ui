@@ -97,7 +97,7 @@ export function RecordDetail({
 }) {
   const { t } = useTranslation();
   const { confirm, confirmDialog } = useConfirm();
-  const { entityLabel, fieldLabel } = useEntityLabels(entityName);
+  const { entityLabel, fieldLabel, valueLabel } = useEntityLabels(entityName);
   const navAdapter = useNavigationAdapter();
   const invalidateRecords = useInvalidateRecords();
   const [deleteError, setDeleteError] = useState<ApiError | Error | null>(null);
@@ -261,7 +261,11 @@ export function RecordDetail({
           the old badge-grid in `WorkflowActionBar` used to be. See `WorkflowStepper`'s own doc
           comment for why this moved out of that component. */}
       {entity.workflow && currentState ? (
-        <WorkflowStepper workflow={entity.workflow} currentState={currentState} />
+        <WorkflowStepper
+          workflow={entity.workflow}
+          currentState={currentState}
+          valueLabel={(state) => valueLabel(entity.workflow!.stateField, state)}
+        />
       ) : null}
 
       {/* The "Visualize workflow" trigger + transition buttons — moved up here from below the
