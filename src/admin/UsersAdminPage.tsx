@@ -15,6 +15,7 @@ import {
 } from "./userAdminApi";
 import { CreateUserDialog } from "./CreateUserDialog";
 import { UserDetail } from "./UserDetail";
+import type { RoleScope } from "./UserScopedRoles";
 import { statusVariant, Initials } from "./userAdminShared";
 
 const ALL = "all";
@@ -55,7 +56,13 @@ function UserCell({ user, selfId }: { user: AdminUserRow; selfId: string | null 
   );
 }
 
-function UsersAdminPageContent({ accountSecurityHref }: { accountSecurityHref: string | null }) {
+function UsersAdminPageContent({
+  accountSecurityHref,
+  roleScopes,
+}: {
+  accountSecurityHref: string | null;
+  roleScopes?: RoleScope[];
+}) {
   const { t, i18n } = useTranslation();
   const { data: me } = useCurrentUser();
   const { data: roles } = useRoles();
@@ -206,6 +213,7 @@ function UsersAdminPageContent({ accountSecurityHref }: { accountSecurityHref: s
               selfId={selfId}
               onClose={() => setOpenUser(null)}
               accountSecurityHref={accountSecurityHref}
+              roleScopes={roleScopes}
             />
           ) : null}
         </SheetContent>
@@ -220,14 +228,17 @@ function UsersAdminPageContent({ accountSecurityHref }: { accountSecurityHref: s
  * `AdminOnly` keeps that body unmounted entirely until roles resolve and pass. */
 export function UsersAdminPage({
   accountSecurityHref = "/account/security",
+  roleScopes,
 }: {
   /** Where "your own security" points from your own row (the shell's account security page);
    *  `null` hides the link. */
   accountSecurityHref?: string | null;
+  /** The scopes a role can be limited to, such as a store; each adds a section to a member. */
+  roleScopes?: RoleScope[];
 } = {}) {
   return (
     <AdminOnly>
-      <UsersAdminPageContent accountSecurityHref={accountSecurityHref} />
+      <UsersAdminPageContent accountSecurityHref={accountSecurityHref} roleScopes={roleScopes} />
     </AdminOnly>
   );
 }
