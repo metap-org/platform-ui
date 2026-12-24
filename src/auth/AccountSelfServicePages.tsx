@@ -7,6 +7,7 @@ import { useNavigationAdapter } from "../navigation/NavigationContext";
 import { useAuth } from "./AuthContext";
 import {
   acceptInvitation,
+  cancelWorkspaceDeletion,
   lookupInvitation,
   readTokenFromUrl,
   requestPasswordReset,
@@ -16,10 +17,10 @@ import {
   type InvitationInfo,
 } from "./accountApi";
 
-/** The public account pages (roadmap 113 P2): accepting an invitation, asking for a reset link and
- *  setting a new password from it. Each reads its `?token=` once and drops it from the URL. Mount
+/** The public account pages (roadmap 113 P2): accepting an invitation, asking for a reset link,
+ *  setting a new password from it, and stopping the deletion of a workspace. Each reads its `?token=` once and drops it from the URL. Mount
  *  them on routes outside the signed-in shell: `/accept-invite`, `/forgot-password`,
- *  `/reset-password` (the paths the emails link to). */
+ *  `/reset-password`, `/cancel-deletion` (the paths the emails link to). */
 
 const ERROR_KEYS: Record<string, string> = {
   invitation_invalid: "account.error_invitation_invalid",
@@ -293,6 +294,48 @@ export function ResetPasswordPage() {
           ) : null}
         </>
       )}
+      <BackToLogin />
+    </Card>
+  );
+}
+
+/** Asks first: some mail programs open the links of an email by themselves. */
+export function CancelDeletionPage() {
+  const { t } = useTranslation();
+  const token = useUrlToken();
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(
+    token ? null : t("account.error_cancel_deletion_invalid"),
+  );
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleSubmit() {
+    setError(null);
+    setSubmitting(true);
+    try {
+      await cancelWorkspaceDeletion(token);
+      setDone(true);
+    } catch (err) {
+      const invalid = err instanceof ApiError && err.status === 400;
+      setError(t(invalid ? "account.error_cancel_deletion_invalid" : "common.somethingWentWrong"));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <Card title={t("account.cancelDeletionTitle")}>
+      {error ? <Alert variant="destructive">{error}</Alert> : null}
+      {done ? (
+        <Alert>{t("account.cancelDeletionDone")}</Alert>
+      ) : token ? (
+        <>
+          <p className="text-sm text-muted-foreground">{t("account.cancelDeletionIntro")}</p>
+          <Button loading={submitting} onClick={() => void handleSubmit()}>
+            {t("account.cancelDeletionSubmit")}
+          </Button>
+        </>
+      ) : null}
       <BackToLogin />
     </Card>
   );

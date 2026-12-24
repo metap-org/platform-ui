@@ -7,6 +7,7 @@ import { relativeTime } from "../lib/dates";
 import { ConfirmButton } from "./ConfirmButton";
 import { useUsers } from "./userAdminApi";
 import { useOwnerActions, useOwnerStatus } from "./workspaceAdminApi";
+import { WorkspaceDeletionSection } from "./WorkspaceDeletion";
 
 // --- Owner -------------------------------------------------------------------------------------
 
@@ -129,6 +130,9 @@ export function WorkspaceOwnerTab() {
           ) : null}
         </SettingsRow>
       </SettingsSection>
+      {isOwner && owner.workspaceName ? (
+        <WorkspaceDeletionSection name={owner.workspaceName} />
+      ) : null}
     </div>
   );
 }

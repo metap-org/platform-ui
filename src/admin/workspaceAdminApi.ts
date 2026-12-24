@@ -172,7 +172,25 @@ export type OwnerStatus = {
   ownerEmail: string;
   /** A platform admin's request to hand the tenant to a new owner, waiting out its 72 hours. */
   pendingRecovery: OwnerRecovery | null;
+  /** What the owner types to delete the workspace. Empty, or missing from an older server, when it
+   *  cannot be deleted. */
+  workspaceName?: string;
 };
+
+export type WorkspaceDeletion = {
+  /** Until then the workspace can be opened again. */
+  effectiveAt: string;
+  /** Opens it again. Only here when no email could be sent. */
+  cancelLink?: string;
+};
+
+/** Closes the workspace at once and deletes it on the date in the answer. Only the owner may. */
+export function requestWorkspaceDeletion(confirmName: string, password: string, mfaCode: string) {
+  return apiFetch<WorkspaceDeletion>("/admin/workspace/deletion", {
+    method: "POST",
+    body: JSON.stringify({ confirmName, password, mfaCode }),
+  });
+}
 
 const OWNER_KEY = ["workspace", "ownerStatus"];
 export function useOwnerStatus() {

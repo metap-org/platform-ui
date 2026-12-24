@@ -70,6 +70,15 @@ export async function resetPassword(token: string, password: string) {
   });
 }
 
+/** Opens a workspace again whose owner asked to delete it. The link works once, until the deletion
+ *  takes effect. */
+export async function cancelWorkspaceDeletion(token: string) {
+  await apiFetch("/auth/workspace-deletion/cancel", {
+    method: "POST",
+    body: JSON.stringify({ token }),
+  });
+}
+
 /** The `?token=` of an emailed link. */
 export function readTokenFromUrl(): string {
   return new URL(window.location.href).searchParams.get("token") ?? "";

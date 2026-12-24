@@ -167,6 +167,14 @@ const en = {
     resetSubmit: "Save the password",
     resetDone: "Password changed. Every session was signed out: sign in with the new password.",
     backToLogin: "Back to sign in",
+    cancelDeletionTitle: "Open the workspace again",
+    cancelDeletionIntro:
+      "The owner asked to delete this workspace. Open it again to keep everything in it.",
+    cancelDeletionSubmit: "Open it again",
+    cancelDeletionDone:
+      "The workspace is open again and nothing was deleted. It can take half a minute until you can sign in.",
+    error_cancel_deletion_invalid:
+      "This link is invalid, expired or already used. If the workspace is still closed, ask support.",
     error_invitation_invalid:
       "This invitation link is invalid, expired or already used. Ask for a new one.",
     error_invitation_needs_sign_in:
@@ -505,6 +513,22 @@ const en = {
     recoveryCancel: "Cancel recovery",
     recoveryCancelConfirm: "The current owner stays. Cancel only if you did not ask for this.",
     recoveryCancelled: "Owner recovery cancelled.",
+    delete: "Delete the workspace",
+    deleteTitle: "Delete the workspace",
+    deleteDescription:
+      "Nobody can use the workspace from then on, and what it offers to the public closes too.",
+    deleteUndo: "You have 30 days to open it again. After that everything in it is deleted.",
+    deleteNamed: "Delete {{name}}?",
+    deleteWarning:
+      "The workspace closes at once for everybody. You can open it again for 30 days, and then all its data and files are deleted for good. Finish what others are waiting for first.",
+    deleteTypeName: "Type {{name}} to confirm",
+    deleteCode: "Two-step code, if you use one",
+    deleteScheduled: "The workspace is closed. Everything in it is deleted on {{when}}.",
+    deleteMailed: "Every admin got an email with a link that opens the workspace again.",
+    deleteNotMailed:
+      "No email could be sent. Keep this link: it is the only way for you to open the workspace again, and it is not shown a second time.",
+    deleteLink: "Link that opens the workspace again",
+    deleteLeave: "Sign out",
   },
   security: {
     title: "Account security",
@@ -1143,6 +1167,14 @@ const vi = {
     resetDone:
       "Đã đổi mật khẩu. Mọi phiên đăng nhập đã bị đăng xuất: đăng nhập lại bằng mật khẩu mới.",
     backToLogin: "Quay lại đăng nhập",
+    cancelDeletionTitle: "Mở lại workspace",
+    cancelDeletionIntro:
+      "Chủ sở hữu đã yêu cầu xoá workspace này. Mở lại để giữ nguyên mọi thứ trong đó.",
+    cancelDeletionSubmit: "Mở lại",
+    cancelDeletionDone:
+      "Workspace đã mở lại và không có gì bị xoá. Có thể mất nửa phút mới đăng nhập được.",
+    error_cancel_deletion_invalid:
+      "Link không hợp lệ, đã hết hạn hoặc đã dùng. Nếu workspace vẫn đóng, hãy liên hệ hỗ trợ.",
     error_invitation_invalid:
       "Link mời không hợp lệ, đã hết hạn hoặc đã dùng. Hãy xin một lời mời mới.",
     error_invitation_needs_sign_in:
@@ -1483,6 +1515,22 @@ const vi = {
     recoveryCancelConfirm:
       "Chủ sở hữu hiện tại được giữ nguyên. Chỉ huỷ nếu không phải bạn yêu cầu.",
     recoveryCancelled: "Đã huỷ khôi phục chủ sở hữu.",
+    delete: "Xoá workspace",
+    deleteTitle: "Xoá workspace",
+    deleteDescription:
+      "Từ lúc đó không ai dùng được workspace, và những gì workspace mở cho khách cũng đóng theo.",
+    deleteUndo: "Bạn có 30 ngày để mở lại. Sau đó mọi thứ trong workspace bị xoá.",
+    deleteNamed: "Xoá {{name}}?",
+    deleteWarning:
+      "Workspace đóng ngay với tất cả mọi người. Bạn mở lại được trong 30 ngày, sau đó toàn bộ dữ liệu và file bị xoá vĩnh viễn. Hãy làm xong những việc người khác đang chờ trước đã.",
+    deleteTypeName: "Gõ {{name}} để xác nhận",
+    deleteCode: "Mã xác minh hai bước, nếu bạn có dùng",
+    deleteScheduled: "Workspace đã đóng. Mọi thứ trong đó sẽ bị xoá vào {{when}}.",
+    deleteMailed: "Mọi admin đã nhận email có link mở lại workspace.",
+    deleteNotMailed:
+      "Không gửi được email. Hãy giữ link này: đó là cách duy nhất để bạn mở lại workspace, và link không hiện lại lần nữa.",
+    deleteLink: "Link mở lại workspace",
+    deleteLeave: "Đăng xuất",
   },
   security: {
     title: "Bảo mật tài khoản",
