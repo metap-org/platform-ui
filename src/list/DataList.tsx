@@ -99,6 +99,10 @@ export type DataListProps<Row> = {
 const ROW_HEIGHT = 40;
 const SELECTION_COLUMN_WIDTH = "40px";
 
+/** In pixels. */
+const LEAST_WIDTH = 720;
+const LEAST_COLUMN_WIDTH = 116;
+
 function FilterIcon() {
   return (
     <svg
@@ -282,6 +286,14 @@ export function DataList<Row>({
     .filter(Boolean)
     .join(" ");
 
+  // Below this width the table scrolls. The columns share the space evenly, so each has this much.
+  const widths = [
+    `${visibleColumns.length * LEAST_COLUMN_WIDTH}px`,
+    selection ? SELECTION_COLUMN_WIDTH : "0px",
+    rowActions ? rowActionsWidth : "0px",
+  ];
+  const minWidth = `max(${LEAST_WIDTH}px, ${widths.join(" + ")})`;
+
   const total = paging?.total ?? null;
   const pageSize = paging?.pageSize ?? rows.length;
   const page = paging?.page ?? 1;
@@ -290,19 +302,21 @@ export function DataList<Row>({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 className="text-lg font-semibold tracking-tight text-foreground">{title}</h2>
         {search ? (
-          <Input
-            type="search"
-            className="max-w-xs flex-1"
-            aria-label={t("common.search")}
-            placeholder={search.placeholder ?? t("common.searchPlaceholder")}
-            value={search.value}
-            onChange={(event) => search.onChange(event.currentTarget.value)}
-          />
+          // A line of its own on a phone, below the buttons.
+          <div className="order-last w-full sm:order-none sm:w-auto sm:max-w-xs sm:flex-1">
+            <Input
+              type="search"
+              aria-label={t("common.search")}
+              placeholder={search.placeholder ?? t("common.searchPlaceholder")}
+              value={search.value}
+              onChange={(event) => search.onChange(event.currentTarget.value)}
+            />
+          </div>
         ) : null}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 whitespace-nowrap">
           {hasFilters ? (
             <IconButton
               variant={showFilters || filtersActive ? "outline" : "ghost"}
@@ -378,8 +392,8 @@ export function DataList<Row>({
       {banner}
       <Card className="overflow-hidden">
         <div ref={scrollContainerRef} className={`${bodyClassName} overflow-auto`}>
-          {/* `min-w` scrolls horizontally on a narrow viewport instead of squeezing every column. */}
-          <div role="table" className="min-w-[720px] text-sm">
+          {/* Scrolls horizontally on a narrow viewport instead of squeezing every column. */}
+          <div role="table" className="text-sm" style={{ minWidth }}>
             <div role="rowgroup" className="sticky top-0 z-10 bg-card">
               <div
                 role="row"
