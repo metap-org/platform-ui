@@ -30,8 +30,10 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
       return;
     }
     let cancelled = false;
-    apiFetch<{ data: { locale: string } }>("/preferences")
+    apiFetch<{ data: { locale: string; chosen?: boolean } }>("/preferences")
       .then((response) => {
+        // Without a choice the server sends its default, and the browser knows better.
+        if (response.data.chosen === false) return;
         if (!cancelled && isSupportedLocale(response.data.locale)) {
           setLocaleState(response.data.locale);
           void i18n.changeLanguage(response.data.locale);
