@@ -89,11 +89,14 @@ export function RecordDetail({
   entityName,
   id,
   showRelated = true,
+  hiddenFields,
 }: {
   entityName: string;
   id: string;
   /** Set false when the related views are shown elsewhere (e.g. as tabs in `RecordWorkspace`). */
   showRelated?: boolean;
+  /** Fields that the page shows in a way of its own. */
+  hiddenFields?: string[];
 }) {
   const { t } = useTranslation();
   const { confirm, confirmDialog } = useConfirm();
@@ -141,7 +144,9 @@ export function RecordDetail({
   }
 
   const currentState = entity.workflow ? stateValue(record.data[entity.workflow.stateField]) : null;
-  const visibleFields = entity.fields.filter((field) => field.kind !== "id");
+  const visibleFields = entity.fields.filter(
+    (field) => field.kind !== "id" && !hiddenFields?.includes(field.name),
+  );
   const hasHistoryTab = Boolean(entity.workflow);
   const hasAuditTab = Boolean(entity.audit?.enabled);
 
