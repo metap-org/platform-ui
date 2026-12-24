@@ -72,6 +72,31 @@ export function readCsrfCookie(): string | null {
 
 export const CSRF_HEADER_NAME = "X-CSRF-Token";
 
+/** How often one call is tried again, and the longest wait for one try, in seconds. */
+const BUSY_RETRIES = 8;
+const LONGEST_WAIT = 10;
+
+/** `fetch`, but a request that the rate limit refused (429) waits for as long as the server says and
+ * is sent again. The limit answers before anything of the request runs, so this is safe for a `POST`
+ * too. The limit counts per address, so a whole office shares it, and a page that changes a hundred
+ * records one after the other would lose some without this.
+ *
+ * Sign-in is left out: its own limit is there to stop guessing, and a person should see it. */
+async function fetchWhenFree(path: string, init: RequestInit): Promise<Response> {
+  const mayWait = !path.startsWith("/auth/") || path === "/auth/me";
+  for (let tried = 0; ; tried++) {
+    const response = await fetch(path, init);
+    const seconds = Number(response.headers.get("Retry-After") ?? NaN);
+    // Without a number of seconds (`NaN`) this is some other limit, which nobody promised to lift.
+    const waits = response.status === 429 && seconds >= 0 && seconds <= LONGEST_WAIT;
+    if (!mayWait || !waits || tried === BUSY_RETRIES) return response;
+    // Spread out, or everything that was refused together comes back together.
+    const spread = Math.random() * (tried + 1);
+    await new Promise((resolve) => setTimeout(resolve, (seconds + spread) * 1000));
+    init.signal?.throwIfAborted();
+  }
+}
+
 /** No `token` parameter (removed 2026-09-03, alongside the backend's move to cookie-based
  * sessions). The session
  * is a `HttpOnly` cookie the browser attaches on its own; `credentials: "include"` is what makes
@@ -88,7 +113,7 @@ export const CSRF_HEADER_NAME = "X-CSRF-Token";
  * this file, and there is no second list of "which GETs are special" to keep in sync. */
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const csrfToken = readCsrfCookie();
-  const response = await fetch(path, {
+  const response = await fetchWhenFree(path, {
     ...init,
     credentials: "include",
     headers: {

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "../api/client";
 import { onSessionExpired } from "../api/sessionEvents";
-import { CURRENT_USER_STALE_MS } from "./useCurrentUser";
+import { CURRENT_USER_STALE_MS, isSignedOut, retryUnlessSignedOut } from "./useCurrentUser";
 
 export type AuthStatus = "unknown" | "authenticated" | "anonymous";
 
@@ -45,8 +45,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // The single source of truth for "am I logged in" — deliberately not gated behind itself (it
   // must run unconditionally on every mount to determine `status` in the first place, unlike
-  // every other query in this package). `retry: false`: a 401 here means "not logged in", not a
-  // transient failure worth retrying.
+  // every other query in this package). `retry`: a 401 here means "not logged in", not a transient
+  // failure worth retrying. Anything else says nothing about the session.
   // `refetchInterval` — Part B of the original feature brief: the
   // backend's `GET /auth/me` reissues the session/CSRF cookies with a fresh
   // `auth.sessionTtlSeconds` window on every call, as long as the caller is still within
@@ -62,14 +62,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const me = useQuery({
     queryKey: ["currentUser"],
     queryFn: () => apiFetch<MeResponse>("/auth/me"),
-    retry: false,
+    retry: retryUnlessSignedOut,
     // Same key as `useCurrentUser`, and each observer decides on its own whether the data is stale
     // when it mounts: this one must agree, or the provider would re-ask on every remount itself.
     staleTime: CURRENT_USER_STALE_MS,
     refetchInterval: 20 * 60 * 1000,
   });
 
-  const status: AuthStatus = me.isLoading ? "unknown" : me.isError ? "anonymous" : "authenticated";
+  // A refresh that failed for another reason (the server restarts, the network is gone, too many
+  // requests) leaves the session as it was: sending the person to the login page would throw away
+  // what they were typing.
+  const lost = me.isError && (isSignedOut(me.error) || me.data === undefined);
+  const status: AuthStatus = me.isLoading ? "unknown" : lost ? "anonymous" : "authenticated";
 
   // the original feature brief — without this, a 401 from some
   // *other* query/mutation (not `me` itself) never updates `status`: react-query only re-runs
