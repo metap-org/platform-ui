@@ -4,7 +4,7 @@ import { I18nextProvider } from "react-i18next";
 import { apiFetch } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import { i18n } from "./i18n";
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "./resources";
+import { SUPPORTED_LOCALES } from "./resources";
 
 type LocaleContextValue = {
   locale: string;
@@ -23,15 +23,17 @@ function isSupportedLocale(value: string): value is (typeof SUPPORTED_LOCALES)[n
 // a working `useTranslation()` without wiring i18next itself.
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const { status } = useAuth();
-  const [locale, setLocaleState] = useState<string>(DEFAULT_LOCALE);
+  const [locale, setLocaleState] = useState<string>(i18n.language);
 
   useEffect(() => {
     if (status !== "authenticated") {
       return;
     }
     let cancelled = false;
-    apiFetch<{ data: { locale: string } }>("/preferences")
+    apiFetch<{ data: { locale: string; chosen?: boolean } }>("/preferences")
       .then((response) => {
+        // Without a choice the server sends its default, and the browser knows better.
+        if (response.data.chosen === false) return;
         if (!cancelled && isSupportedLocale(response.data.locale)) {
           setLocaleState(response.data.locale);
           void i18n.changeLanguage(response.data.locale);
