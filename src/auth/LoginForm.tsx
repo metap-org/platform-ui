@@ -208,17 +208,23 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
     void (async () => {
       if (!(await isConditionalMediationAvailable())) return;
       for (let attempt = 0; live && attempt < 3; attempt += 1) {
+        let picked = false;
         try {
           await loginWithPasskey({
             tenantId,
             mediation: "conditional",
             signal: controller.signal,
+            onPicked: () => {
+              picked = true;
+            },
           });
           if (live) await finishSignIn();
           return;
         } catch (err) {
           if (!live || isWebAuthnCancelled(err)) return;
           if (err instanceof ApiError && err.code === "webauthn_invalid") continue;
+          // The person asked for nothing yet: passkeys may be off here. The button says why.
+          if (!picked) return;
           setError(describeMfaError(err, t));
           return;
         }

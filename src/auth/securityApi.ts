@@ -240,6 +240,8 @@ export async function loginWithPasskey(
     tenantId?: string;
     mediation?: CredentialMediationRequirement;
     signal?: AbortSignal;
+    /** Called once the person picked a passkey, before the server checks it. */
+    onPicked?: () => void;
   } = {},
 ): Promise<{ token?: string; tenantId?: string }> {
   const begun = await apiFetch<{
@@ -249,6 +251,7 @@ export async function loginWithPasskey(
     mediation: opts.mediation,
     signal: opts.signal,
   });
+  opts.onPicked?.();
   const r = await apiFetch<{ data: { token?: string; tenantId?: string } }>("/auth/login/passkey", {
     method: "POST",
     body: JSON.stringify({
