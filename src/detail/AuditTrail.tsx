@@ -88,13 +88,15 @@ export function AuditTrailList({
             </div>
             {changedFields.length > 0 ? (
               <ul className="flex flex-col gap-0.5 pl-3">
-                {changedFields.map(([field, { before, after }]) => (
+                {changedFields.map(([field, { before, after, redacted }]) => (
                   <li key={field} className="text-xs text-muted-foreground">
-                    {t("detail.auditFieldChange", {
-                      field: fieldLabel(field, event),
-                      before: formatDiffValue(before),
-                      after: formatDiffValue(after),
-                    })}
+                    {redacted
+                      ? `${fieldLabel(field, event)}: ${t("detail.auditRedacted")}`
+                      : t("detail.auditFieldChange", {
+                          field: fieldLabel(field, event),
+                          before: formatDiffValue(before),
+                          after: formatDiffValue(after),
+                        })}
                   </li>
                 ))}
               </ul>
@@ -354,14 +356,14 @@ export function AuditLog({
                               <span className="font-medium text-muted-foreground">
                                 {t("detail.auditAfter")}
                               </span>
-                              {changes.map(([field, { before, after }]) => (
+                              {changes.map(([field, { before, after, redacted }]) => (
                                 <Fragment key={field}>
                                   <span>{labelOf(field, entry)}</span>
                                   <span className="break-all font-mono text-[11px] text-muted-foreground">
-                                    {formatDiffValue(before)}
+                                    {redacted ? t("detail.auditRedacted") : formatDiffValue(before)}
                                   </span>
                                   <span className="break-all font-mono text-[11px]">
-                                    {formatDiffValue(after)}
+                                    {redacted ? "" : formatDiffValue(after)}
                                   </span>
                                 </Fragment>
                               ))}
