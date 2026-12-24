@@ -86,15 +86,18 @@ function hiddenColumnsStorageKey(entityName: string, listViewName: string): stri
 }
 
 /** CSV cell escaping (RFC 4180-ish, enough for the ASCII-heavy metadata-driven values this
- *  produces): quote a value that contains a comma/quote/newline, doubling any embedded quote. */
+ *  produces): quote a value that contains a comma/quote/newline, doubling any embedded quote.
+ *  Text that a spreadsheet would run as a formula gets a `'` in front: many values were typed by
+ *  strangers. A number or a phone number that starts with a sign stays as it is. */
 function toCsvCell(value: unknown): string {
-  const str =
+  let str =
     value === null || value === undefined
       ? ""
       : typeof value === "object"
         ? JSON.stringify(value)
         : String(value);
-  return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+  if (/^[=@\t\r]|^[+-](?![\d\s().-]*$)/.test(str)) str = `'${str}`;
+  return /[",\r\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
 }
 
 function downloadTextFile(filename: string, content: string, mimeType: string) {
