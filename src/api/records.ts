@@ -25,6 +25,9 @@ export type ApiRecord<TData = Record<string, unknown>> = {
   version: number;
   createdAt: string;
   updatedAt: string;
+  /** Ids of accounts, see `useTenantUsers`. Absent when no person did it, e.g. a job. */
+  createdBy?: string;
+  updatedBy?: string;
   /** Per-record answers (transitions, writable fields, canDelete) — on a single-record read only;
    *  list rows carry the entity-level `RecordPage.capabilities` instead. */
   capabilities: RecordCapabilities;
