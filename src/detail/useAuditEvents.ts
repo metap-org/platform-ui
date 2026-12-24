@@ -18,7 +18,8 @@ export type AuditTrailEntryDto = {
   transitionAction: string | null;
   actorUserId: string | null;
   reason: string | null;
-  diff: Record<string, { before: unknown; after: unknown }>;
+  /** `redacted` stands instead of both values where the entity keeps a field out of its history. */
+  diff: Record<string, { before?: unknown; after?: unknown; redacted?: true }>;
   versionAfter: number | null;
   occurredAt: string;
   /** The owning record (the entity's `audit.parent`), when it declares one. */
