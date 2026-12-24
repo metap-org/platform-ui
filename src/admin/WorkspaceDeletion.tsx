@@ -75,7 +75,9 @@ function DeletionDialog({ name, onClose }: { name: string; onClose: () => void }
     <Dialog open onOpenChange={(next) => !next && close()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("workspace.deleteNamed", { name })}</DialogTitle>
+          <DialogTitle>
+            {t(done ? "workspace.deleteClosed" : "workspace.deleteNamed", { name })}
+          </DialogTitle>
           <DialogDescription>
             {done
               ? t("workspace.deleteScheduled", { when: formatDateTime(done.effectiveAt) })

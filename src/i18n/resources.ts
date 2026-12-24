@@ -519,11 +519,12 @@ const en = {
       "Nobody can use the workspace from then on, and what it offers to the public closes too.",
     deleteUndo: "You have 30 days to open it again. After that everything in it is deleted.",
     deleteNamed: "Delete {{name}}?",
+    deleteClosed: "{{name}} is closed",
     deleteWarning:
       "The workspace closes at once for everybody. You can open it again for 30 days, and then all its data and files are deleted for good. Finish what others are waiting for first.",
     deleteTypeName: "Type {{name}} to confirm",
     deleteCode: "Two-step code, if you use one",
-    deleteScheduled: "The workspace is closed. Everything in it is deleted on {{when}}.",
+    deleteScheduled: "Everything in it is deleted on {{when}}.",
     deleteMailed: "Every admin got an email with a link that opens the workspace again.",
     deleteNotMailed:
       "No email could be sent. Keep this link: it is the only way for you to open the workspace again, and it is not shown a second time.",
@@ -1521,11 +1522,12 @@ const vi = {
       "Từ lúc đó không ai dùng được workspace, và những gì workspace mở cho khách cũng đóng theo.",
     deleteUndo: "Bạn có 30 ngày để mở lại. Sau đó mọi thứ trong workspace bị xoá.",
     deleteNamed: "Xoá {{name}}?",
+    deleteClosed: "{{name}} đã đóng",
     deleteWarning:
       "Workspace đóng ngay với tất cả mọi người. Bạn mở lại được trong 30 ngày, sau đó toàn bộ dữ liệu và file bị xoá vĩnh viễn. Hãy làm xong những việc người khác đang chờ trước đã.",
     deleteTypeName: "Gõ {{name}} để xác nhận",
     deleteCode: "Mã xác minh hai bước, nếu bạn có dùng",
-    deleteScheduled: "Workspace đã đóng. Mọi thứ trong đó sẽ bị xoá vào {{when}}.",
+    deleteScheduled: "Mọi thứ trong đó sẽ bị xoá vào {{when}}.",
     deleteMailed: "Mọi admin đã nhận email có link mở lại workspace.",
     deleteNotMailed:
       "Không gửi được email. Hãy giữ link này: đó là cách duy nhất để bạn mở lại workspace, và link không hiện lại lần nữa.",
