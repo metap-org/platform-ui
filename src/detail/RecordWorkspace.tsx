@@ -30,10 +30,13 @@ export function RecordWorkspace({
   entityName,
   id,
   extraTabs = [],
+  hiddenFields,
 }: {
   entityName: string;
   id: string;
   extraTabs?: WorkspaceTab[];
+  /** Fields that the overview leaves out, as the page shows them in a way of its own. */
+  hiddenFields?: string[];
 }) {
   const { t } = useTranslation();
   const { relatedViewLabel } = useEntityLabels(entityName);
@@ -86,7 +89,12 @@ export function RecordWorkspace({
         ))}
       </TabsList>
       <TabsContent value={OVERVIEW_TAB}>
-        <RecordDetail entityName={entityName} id={id} showRelated={false} />
+        <RecordDetail
+          entityName={entityName}
+          id={id}
+          showRelated={false}
+          hiddenFields={hiddenFields}
+        />
       </TabsContent>
       {tabs.slice(1).map((tab) => (
         <TabsContent key={tab.key} value={tab.key}>
