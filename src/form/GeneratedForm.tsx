@@ -41,10 +41,16 @@ export function GeneratedForm({
   entityName,
   recordId,
   onSaved,
+  defaults,
+  hiddenFields = [],
 }: {
   entityName: string;
   recordId?: string;
   onSaved: (record: RecordDto) => void;
+  /** Values a new record starts with, e.g. the parent it is made from. Read once. */
+  defaults?: Record<string, unknown>;
+  /** Fields not to ask for. A default of one is still sent. */
+  hiddenFields?: string[];
 }) {
   const { t } = useTranslation();
   const { entityLabel, fieldLabel } = useEntityLabels(entityName);
@@ -56,7 +62,9 @@ export function GeneratedForm({
     error: existingError,
   } = useRecord(entityName, recordId);
 
-  const [formData, setFormData] = useState<Record<string, unknown>>({});
+  const [formData, setFormData] = useState<Record<string, unknown>>(
+    recordId ? {} : (defaults ?? {}),
+  );
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
@@ -192,11 +200,18 @@ export function GeneratedForm({
       ) : null}
       <div className="flex flex-col gap-4">
         {entity.fields
-          .filter((field) => field.kind !== "id")
+          .filter(
+            (field) =>
+              field.kind !== "id" &&
+              // A record starts in the first state, and only a transition changes it.
+              field.name !== entity.workflow?.stateField &&
+              !hiddenFields.includes(field.name),
+          )
           .map((field) => (
             <FieldInput
               key={field.name}
               field={field}
+              entityName={entityName}
               label={fieldLabel(field.name, field.label)}
               value={formData[field.name]}
               onChange={(value) => setFieldValue(field.name, value)}

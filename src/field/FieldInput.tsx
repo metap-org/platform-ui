@@ -14,6 +14,8 @@ import {
   Textarea,
   Toggle,
 } from "@metap/ui";
+import { useTranslation } from "react-i18next";
+import { useEntityLabels } from "../i18n/useEntityLabels";
 import type { EntityField, FieldKind } from "../metadata/types";
 import { ReferenceFieldInput } from "./ReferenceFieldInput";
 
@@ -35,6 +37,7 @@ type FieldInputRendererProps = {
   disabled?: boolean;
   label: string;
   helperText?: string;
+  valueLabel: (value: string) => string;
 };
 
 function renderBooleanInput({
@@ -79,8 +82,8 @@ function stringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
 }
 
-function enumOptions(field: EntityField) {
-  return (field.enumValues ?? []).map((v) => ({ value: v, label: v }));
+function enumOptions(field: EntityField, valueLabel: (value: string) => string) {
+  return (field.enumValues ?? []).map((v) => ({ value: v, label: valueLabel(v) }));
 }
 
 function renderSwitchInput({
@@ -106,6 +109,7 @@ function renderSwitchInput({
 
 function renderRadioInput({
   field,
+  valueLabel,
   label,
   value,
   onChange,
@@ -122,7 +126,7 @@ function renderRadioInput({
         onValueChange={(v) => onChange(v)}
         aria-label={label}
       >
-        {enumOptions(field).map((o) => (
+        {enumOptions(field, valueLabel).map((o) => (
           <RadioGroupItem key={o.value} value={o.value} label={o.label} disabled={disabled} />
         ))}
       </RadioGroup>
@@ -135,6 +139,7 @@ function renderRadioInput({
  *  `ReferenceFieldInput`). */
 function renderEnumComboboxInput({
   field,
+  valueLabel,
   label,
   helperText,
   value,
@@ -146,7 +151,7 @@ function renderEnumComboboxInput({
     <Autocomplete
       label={label}
       helperText={helperText}
-      options={enumOptions(field)}
+      options={enumOptions(field, valueLabel)}
       value={typeof value === "string" ? value : undefined}
       onValueChange={(v) => onChange(v ?? undefined)}
       error={error}
@@ -177,6 +182,7 @@ function renderTextareaInput({
 
 function renderMultiSelectInput({
   field,
+  valueLabel,
   label,
   helperText,
   value,
@@ -200,7 +206,7 @@ function renderMultiSelectInput({
     <MultiSelect
       label={label}
       helperText={helperText}
-      options={enumOptions(field)}
+      options={enumOptions(field, valueLabel)}
       value={stringArray(value)}
       onChange={(next) => onChange(next)}
       error={error}
@@ -210,6 +216,7 @@ function renderMultiSelectInput({
 
 function renderCheckboxGroupInput({
   field,
+  valueLabel,
   label,
   value,
   onChange,
@@ -221,7 +228,7 @@ function renderCheckboxGroupInput({
   return (
     <div role="group" aria-label={label} className="flex flex-col gap-2">
       <span className="text-sm font-medium text-foreground">{label}</span>
-      {enumOptions(field).map((o) => (
+      {enumOptions(field, valueLabel).map((o) => (
         <Checkbox
           key={o.value}
           label={o.label}
@@ -275,6 +282,7 @@ function renderNumberInput({
       helperText={helperText}
       value={typeof value === "number" ? value : undefined}
       onChange={(v) => onChange(v)}
+      onClear={() => onChange(null)}
       error={error}
       disabled={disabled}
     />
@@ -323,6 +331,7 @@ function renderDateTimeInput({
 
 function renderEnumInput({
   field,
+  valueLabel,
   label,
   helperText,
   value,
@@ -334,7 +343,7 @@ function renderEnumInput({
     <Select
       label={label}
       helperText={helperText}
-      options={(field.enumValues ?? []).map((v) => ({ value: v, label: v }))}
+      options={enumOptions(field, valueLabel)}
       value={typeof value === "string" ? value : undefined}
       onValueChange={(v) => onChange(v)}
       error={error}
@@ -385,6 +394,8 @@ function renderStringInput({
 
 function renderReferenceInput({
   field,
+  label,
+  helperText,
   value,
   onChange,
   error,
@@ -393,6 +404,8 @@ function renderReferenceInput({
   return (
     <ReferenceFieldInput
       field={field}
+      label={label}
+      helperText={helperText}
       value={value}
       onChange={onChange}
       error={error}
@@ -443,6 +456,7 @@ export function FieldInput({
   error,
   disabled,
   label: labelOverride,
+  entityName = "",
 }: {
   field: EntityField;
   value: unknown;
@@ -452,14 +466,27 @@ export function FieldInput({
   /** Overrides `field.label` (e.g. a translated label) — the required-field `" *"` suffix is
    *  still appended here either way. */
   label?: string;
+  /** The entity of the field, for the labels of its enum values. */
+  entityName?: string;
 }) {
+  const { t } = useTranslation();
+  const { valueLabel } = useEntityLabels(entityName);
   const label = (labelOverride ?? field.label) + (field.required ? " *" : "");
-  const helperText = disabled ? "You can't edit this field" : undefined;
+  const helperText = disabled ? t("form.fieldReadOnly") : undefined;
 
   // A `reference` field is already a type-to-filter combobox, so `select`/`combobox` on one keep
   // its own renderer rather than the enum-based ones.
   const widgetRender =
     field.widget && field.kind !== "reference" ? WIDGET_RENDERERS[field.widget] : undefined;
   const render = widgetRender ?? FIELD_INPUT_RENDERERS[field.kind];
-  return render({ field, value, onChange, error, disabled, label, helperText });
+  return render({
+    field,
+    value,
+    onChange,
+    error,
+    disabled,
+    label,
+    helperText,
+    valueLabel: (v) => valueLabel(field.name, v),
+  });
 }

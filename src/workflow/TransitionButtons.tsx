@@ -14,12 +14,15 @@ export function TransitionButtons({
   pendingAction,
   onTransition,
   transitionLabel,
+  stateLabel = (state) => state,
 }: {
   availableTransitions: WorkflowTransition[];
   transitionInfo: Map<string, TransitionAvailability>;
   pendingAction: string | null;
   onTransition: (action: string) => void;
   transitionLabel: (action: string, fallback: string) => string;
+  /** Names a state (default: the stored value). */
+  stateLabel?: (state: string) => string;
 }) {
   const { t } = useTranslation();
 
@@ -39,8 +42,8 @@ export function TransitionButtons({
             disabled={blocked || (pendingAction !== null && !pending)}
             loading={pending}
           >
-            {transitionLabel(transition.action, transition.label)} ({transition.from} →{" "}
-            {transition.to})
+            {transitionLabel(transition.action, transition.label)} ({stateLabel(transition.from)} →{" "}
+            {stateLabel(transition.to)})
           </Button>
         );
 

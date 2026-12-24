@@ -90,6 +90,7 @@ export function WorkflowDiagram({
   pendingAction,
   onTransition,
   transitionLabel,
+  stateLabel = (state) => state,
 }: {
   workflow: EntityWorkflow;
   currentState: string;
@@ -98,6 +99,8 @@ export function WorkflowDiagram({
   pendingAction: string | null;
   onTransition: (action: string) => void;
   transitionLabel: (action: string, fallback: string) => string;
+  /** Names a state (default: the stored value). */
+  stateLabel?: (state: string) => string;
 }) {
   const { t } = useTranslation();
   const terminalStates = useMemo(() => new Set(workflow.terminalStates), [workflow]);
@@ -506,7 +509,7 @@ export function WorkflowDiagram({
             {Array.from(positions.entries()).map(([state, pos]) => (
               <Node
                 key={state}
-                state={state}
+                label={stateLabel(state)}
                 pos={pos}
                 isCurrent={state === currentState}
                 isInitial={state === workflow.initialState}
@@ -661,7 +664,7 @@ function LegendSwatch({ className, label }: { className: string; label: string }
 }
 
 function Node({
-  state,
+  label,
   pos,
   isCurrent,
   isInitial,
@@ -673,7 +676,7 @@ function Node({
   onMouseEnter,
   onMouseLeave,
 }: {
-  state: string;
+  label: string;
   pos: NodePosition;
   isCurrent: boolean;
   isInitial: boolean;
@@ -751,7 +754,7 @@ function Node({
         fontWeight={isCurrent ? 600 : 400}
         className={textClassName}
       >
-        {state}
+        {label}
       </text>
     </g>
   );

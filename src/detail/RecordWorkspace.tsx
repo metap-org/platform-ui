@@ -3,6 +3,8 @@ import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@metap/ui";
 import { GeneratedList } from "../list/GeneratedList";
+import { useEntityLabels } from "../i18n/useEntityLabels";
+import { useNavigationAdapter } from "../navigation/NavigationContext";
 import { useEntity } from "../metadata/useEntity";
 import { RecordDetail } from "./RecordDetail";
 
@@ -34,6 +36,8 @@ export function RecordWorkspace({
   extraTabs?: WorkspaceTab[];
 }) {
   const { t } = useTranslation();
+  const { relatedViewLabel } = useEntityLabels(entityName);
+  const { toNewRecord } = useNavigationAdapter();
   const { data: entity } = useEntity(entityName);
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -41,16 +45,18 @@ export function RecordWorkspace({
     () =>
       (entity?.relatedViews ?? []).map((view) => ({
         key: view.name,
-        label: view.label,
+        label: relatedViewLabel(view.name, view.label),
         content: (
           <GeneratedList
             entityName={view.entity}
-            title={view.label}
+            title={relatedViewLabel(view.name, view.label)}
             baseFilters={{ [view.filterField]: id }}
+            // The page of the form can fill in the reference to this record from the address.
+            newHref={`${toNewRecord(view.entity)}?${new URLSearchParams({ [view.filterField]: id })}`}
           />
         ),
       })),
-    [entity, id],
+    [entity, id, relatedViewLabel, toNewRecord],
   );
 
   const tabs: WorkspaceTab[] = [

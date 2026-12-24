@@ -1,6 +1,8 @@
 import { Badge, Tooltip, TooltipContent, TooltipTrigger } from "@metap/ui";
 import type { BadgeProps } from "@metap/ui";
 import type { EntityField, FieldDisplayHint } from "../metadata/types";
+import { getValueLabel } from "../i18n/entityLabels";
+import { useLocale } from "../i18n/LocaleProvider";
 import { getFieldLayoutHint } from "../metadata/entityLayout";
 import { formatFieldValue } from "./fieldKindConfig";
 import { ReferenceFieldValue } from "./ReferenceFieldValue";
@@ -63,6 +65,7 @@ export function FieldValue({
   entityName?: string;
   fieldDisplayHints?: FieldDisplayHint[];
 }) {
+  const { locale } = useLocale();
   if (value === null || value === undefined) {
     if (field.required) {
       return (
@@ -99,7 +102,11 @@ export function FieldValue({
 
   if (field.kind === "enum") {
     const tone = displayHint?.enumTones?.[String(value)];
-    return <Badge variant={asBadgeVariant(tone)}>{formatted}</Badge>;
+    return (
+      <Badge variant={asBadgeVariant(tone)}>
+        {getValueLabel(locale, entityName ?? "", field.name, formatted)}
+      </Badge>
+    );
   }
 
   return <>{formatted}</>;

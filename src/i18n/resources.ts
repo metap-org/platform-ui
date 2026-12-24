@@ -84,6 +84,8 @@ const en = {
     createSuccess: "{{label}} created.",
     updateSuccess: "{{label}} updated.",
     unsavedChanges: "You have unsaved changes.",
+    actionSuccess: "Saved.",
+    fieldReadOnly: "You can't edit this field",
   },
   error: {
     sessionExpired: "Session expired.",
@@ -1055,6 +1057,8 @@ const vi = {
     createSuccess: "Đã tạo {{label}}.",
     updateSuccess: "Đã cập nhật {{label}}.",
     unsavedChanges: "Có thay đổi chưa lưu.",
+    actionSuccess: "Đã lưu.",
+    fieldReadOnly: "Bạn không sửa được trường này",
   },
   error: {
     sessionExpired: "Phiên đăng nhập đã hết hạn.",

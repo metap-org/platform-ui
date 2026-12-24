@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useLocale } from "./LocaleProvider";
-import { entityLabelOverrides } from "./entityLabels";
+import { entityLabelOverrides, getValueLabel } from "./entityLabels";
 
 // Must be called inside `LocaleProvider` (same requirement as `useLocale`, which this wraps).
 export function useEntityLabels(entityName: string) {
@@ -18,9 +18,28 @@ export function useEntityLabels(entityName: string) {
     (action: string, fallback: string) => overrides?.transitions?.[action] ?? fallback,
     [overrides],
   );
+  const valueLabel = useCallback(
+    (fieldName: string, value: string) => getValueLabel(locale, entityName, fieldName, value),
+    [locale, entityName],
+  );
+  const relatedViewLabel = useCallback(
+    (name: string, fallback: string) => overrides?.relatedViews?.[name] ?? fallback,
+    [overrides],
+  );
+  const actionLabel = useCallback(
+    (name: string, fallback: string) => overrides?.actions?.[name] ?? fallback,
+    [overrides],
+  );
 
   return useMemo(
-    () => ({ entityLabel, fieldLabel, transitionLabel }),
-    [entityLabel, fieldLabel, transitionLabel],
+    () => ({
+      entityLabel,
+      fieldLabel,
+      transitionLabel,
+      valueLabel,
+      relatedViewLabel,
+      actionLabel,
+    }),
+    [entityLabel, fieldLabel, transitionLabel, valueLabel, relatedViewLabel, actionLabel],
   );
 }
