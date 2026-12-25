@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { I18nextProvider } from "react-i18next";
+import { I18nextProvider, useTranslation } from "react-i18next";
+import { UiTextsProvider } from "@metap/ui";
 import { apiFetch } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import { i18n } from "./i18n";
@@ -63,9 +64,30 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 
   return (
     <I18nextProvider i18n={i18n}>
-      <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>
+      <LocaleContext.Provider value={value}>
+        <TranslatedUi>{children}</TranslatedUi>
+      </LocaleContext.Provider>
     </I18nextProvider>
   );
+}
+
+/** The components of @metap/ui say a few things by themselves, such as the button that closes a dialog. */
+function TranslatedUi({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+  const texts = useMemo(
+    () => ({
+      increase: t("common.increase"),
+      decrease: t("common.decrease"),
+      close: t("common.close"),
+      previous: t("common.previous"),
+      next: t("common.next"),
+      previousPage: t("common.previousPage"),
+      nextPage: t("common.nextPage"),
+      loading: t("common.loading"),
+    }),
+    [t],
+  );
+  return <UiTextsProvider texts={texts}>{children}</UiTextsProvider>;
 }
 
 export function useLocale() {

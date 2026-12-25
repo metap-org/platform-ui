@@ -14,22 +14,24 @@ export function BatchResults({ entity, results }: { entity: string; results: Bat
   const failed = results.filter((one) => one.failed);
   return (
     <SectionCard title={t("batch.results")}>
-      <ul role="status" className="flex flex-col divide-y divide-border text-sm">
-        {[...failed, ...results.filter((one) => !one.failed)].map((one) => (
-          <li key={one.id} className="flex items-center justify-between gap-4 py-2">
-            {RECORD_ID.test(one.id) ? (
-              <nav.Link to={nav.toRecordDetail(entity, one.id)} className="hover:underline">
-                {one.name}
-              </nav.Link>
-            ) : (
-              one.name
-            )}
-            <span className={one.failed ? "text-destructive" : "text-muted-foreground"}>
-              {one.message}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <div role="status">
+        <ul className="flex flex-col divide-y divide-border text-sm">
+          {[...failed, ...results.filter((one) => !one.failed)].map((one) => (
+            <li key={one.id} className="flex items-center justify-between gap-4 py-2">
+              {RECORD_ID.test(one.id) ? (
+                <nav.Link to={nav.toRecordDetail(entity, one.id)} className="hover:underline">
+                  {one.name}
+                </nav.Link>
+              ) : (
+                one.name
+              )}
+              <span className={one.failed ? "text-destructive" : "text-muted-foreground"}>
+                {one.message}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </SectionCard>
   );
 }
