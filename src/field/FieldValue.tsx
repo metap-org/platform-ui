@@ -4,31 +4,23 @@ import type { EntityField, FieldDisplayHint } from "../metadata/types";
 import { getValueLabel } from "../i18n/entityLabels";
 import { useLocale } from "../i18n/LocaleProvider";
 import { getFieldLayoutHint } from "../metadata/entityLayout";
-import { formatFieldValue } from "./fieldKindConfig";
+import { formatAmount, formatFieldValue } from "./fieldKindConfig";
 import { ReferenceFieldValue } from "./ReferenceFieldValue";
 import { UserFieldValue } from "./UserFieldValue";
 
 type BadgeVariant = NonNullable<BadgeProps["variant"]>;
 
-// `FieldDisplayHint.enumTones`'s values are a plain `Record<string, string>` on the wire (see
-// that type's doc comment, `metap-metadata`) — an app's own metadata can't guarantee it only ever
-// names a variant this version of `@metap/ui` actually has, so an unrecognized string falls back
-// to the same `"secondary"` this renderer always used, rather than passing it through to `Badge`
-// unchecked.
-const BADGE_VARIANTS: readonly BadgeVariant[] = [
-  "default",
-  "secondary",
-  "destructive",
-  "outline",
-  "success",
-  "warning",
-];
-
-function asBadgeVariant(value: string | undefined): BadgeVariant {
-  return value && (BADGE_VARIANTS as readonly string[]).includes(value)
-    ? (value as BadgeVariant)
-    : "secondary";
-}
+/** What an app calls a tone, as a badge in a table: a tint, so that a column of them stays quiet.
+ * The hints are plain strings, so one that nobody knows here has no color. */
+const TONES: Record<string, BadgeVariant> = {
+  success: "success-soft",
+  warning: "warning-soft",
+  destructive: "destructive-soft",
+  info: "info-soft",
+  default: "info-soft",
+  outline: "neutral",
+  secondary: "neutral",
+};
 
 /** Renders inside a `TooltipProvider` — the consuming app mounts one once near its root (see
  * `@metap/ui`'s `TooltipProvider`), same as every other `Tooltip` use in this package.
@@ -49,21 +41,23 @@ function asBadgeVariant(value: string | undefined): BadgeVariant {
  * hints, matched by `field.name` — see `FieldDisplayHint`'s doc comment (`metap-metadata`) for
  * both: `resolveVia` resolves a plain `string` field that holds an id from a platform-level
  * collection this entity's metadata can't see (e.g. a user id), and `enumTones` maps an `enum`
- * field's values onto a semantic `Badge` tone instead of the flat `variant="secondary"` every enum
- * value gets by default. Omit it to skip both and get the pre-hint behavior (raw value / flat
- * `"secondary"`), same fallback shape as omitting `relatedDisplay`. */
+ * field's values onto a semantic `Badge` tone. A field without tones is no status, and is plain
+ * text. */
 export function FieldValue({
   field,
   value,
   relatedDisplay,
   entityName,
   fieldDisplayHints,
+  currency,
 }: {
   field: EntityField;
   value: unknown;
   relatedDisplay?: Record<string, string>;
   entityName?: string;
   fieldDisplayHints?: FieldDisplayHint[];
+  /** ISO code of the currency of an amount, for a field of the kind `money`. */
+  currency?: string;
 }) {
   const { locale } = useLocale();
   if (value === null || value === undefined) {
@@ -98,15 +92,17 @@ export function FieldValue({
     );
   }
 
+  if (field.kind === "money") {
+    return <>{formatAmount(value, locale, currency)}</>;
+  }
   const formatted = formatFieldValue(field.kind, value) ?? "—";
 
   if (field.kind === "enum") {
-    const tone = displayHint?.enumTones?.[String(value)];
-    return (
-      <Badge variant={asBadgeVariant(tone)}>
-        {getValueLabel(locale, entityName ?? "", field.name, formatted)}
-      </Badge>
-    );
+    const label = getValueLabel(locale, entityName ?? "", field.name, formatted);
+    // A status has tones. Any other choice, such as a type, is plain text and no signal.
+    if (!displayHint?.enumTones) return <>{label}</>;
+    const tone = displayHint.enumTones[String(value)] ?? "secondary";
+    return <Badge variant={TONES[tone] ?? "neutral"}>{label}</Badge>;
   }
 
   return <>{formatted}</>;

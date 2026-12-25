@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  PageHeader,
   Alert,
   Badge,
   Button,
@@ -38,16 +39,13 @@ import {
 export function AccountSecurityPage() {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col gap-4">
-      <div>
-        <h1 className="text-lg font-semibold tracking-tight text-foreground">
-          {t("security.title")}
-        </h1>
-        <p className="text-sm text-muted-foreground">{t("security.subtitle")}</p>
+    <div>
+      <PageHeader title={t("security.title")} description={t("security.subtitle")} />
+      <div className="flex flex-col gap-4">
+        <TwoFactorSection />
+        <SecurityKeysSection />
+        <SessionsSection />
       </div>
-      <TwoFactorSection />
-      <SecurityKeysSection />
-      <SessionsSection />
     </div>
   );
 }
@@ -71,7 +69,7 @@ function TwoFactorSection() {
       description={t("security.mfaDescription")}
       actions={
         status.data ? (
-          <Badge variant={enabled ? "success" : "outline"}>
+          <Badge variant={enabled ? "success-soft" : "outline"}>
             {enabled ? t("security.mfaOn") : t("security.mfaOff")}
           </Badge>
         ) : null
@@ -307,6 +305,8 @@ function SessionsSection() {
     {
       key: "device",
       header: t("security.sessionDevice"),
+      minWidth: 240,
+      grow: 2,
       required: true,
       cell: (s) => (
         <span className="flex items-center gap-2">
@@ -324,11 +324,16 @@ function SessionsSection() {
       width: "11rem",
       cell: (s) => describeSignInMethod(s.signInMethod, t) || "—",
     },
-    {
-      key: "tenant",
-      header: t("security.sessionTenant"),
-      cell: (s) => s.tenantName || s.tenantId.slice(0, 8),
-    },
+    // The id of a workspace says nothing to a person, so the column needs a name to show.
+    ...(rows.some((s) => s.tenantName)
+      ? [
+          {
+            key: "tenant",
+            header: t("security.sessionTenant"),
+            cell: (s: LoginSession) => s.tenantName || "—",
+          },
+        ]
+      : []),
     {
       key: "lastSeen",
       header: t("security.sessionLastSeen"),
@@ -344,19 +349,9 @@ function SessionsSection() {
   ];
 
   return (
-    <DataList
-      title={t("security.sessionsTitle")}
-      rows={rows}
-      getRowId={(s) => s.id}
-      columns={columns}
-      loading={sessions.isLoading}
-      error={sessions.error}
-      emptyText={t("security.noSessions")}
-      onRefresh={() => void sessions.refetch()}
-      refreshing={sessions.isFetching}
-      bodyClassName="max-h-[60vh]"
-      banner={error ? <ApiErrorMessage error={error} /> : null}
-      toolbar={
+    <section className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold text-foreground">{t("security.sessionsTitle")}</h2>
         <Button
           size="sm"
           variant="outline"
@@ -371,20 +366,34 @@ function SessionsSection() {
         >
           {t("security.revokeOthers")}
         </Button>
-      }
-      rowActionsWidth="110px"
-      rowActions={(s) =>
-        s.current ? null : (
-          <Button
-            size="sm"
-            variant="ghost"
-            loading={busyId === s.id}
-            onClick={() => void run(s.id, () => actions.revokeSession(s.id))}
-          >
-            {t("security.revoke")}
-          </Button>
-        )
-      }
-    />
+      </div>
+      <DataList
+        embedded
+        title={t("security.sessionsTitle")}
+        rows={rows}
+        getRowId={(s) => s.id}
+        columns={columns}
+        loading={sessions.isLoading}
+        error={sessions.error}
+        emptyText={t("security.noSessions")}
+        onRefresh={() => void sessions.refetch()}
+        refreshing={sessions.isFetching}
+        bodyClassName="max-h-[60vh]"
+        banner={error ? <ApiErrorMessage error={error} /> : null}
+        rowActionsWidth="110px"
+        rowActions={(s) =>
+          s.current ? null : (
+            <Button
+              size="sm"
+              variant="ghost"
+              loading={busyId === s.id}
+              onClick={() => void run(s.id, () => actions.revokeSession(s.id))}
+            >
+              {t("security.revoke")}
+            </Button>
+          )
+        }
+      />
+    </section>
   );
 }

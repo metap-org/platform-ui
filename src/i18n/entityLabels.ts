@@ -12,6 +12,8 @@
 
 export type EntityLabelOverrides = {
   entity?: string;
+  /** The name of its list, such as `Orders`. */
+  list?: string;
   fields?: Record<string, string>;
   transitions?: Record<string, string>;
   /** Labels of the values of an enum field, by field name. Also worth filling in for English, as

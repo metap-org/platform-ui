@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Alert, Button, Spinner, toast } from "@metap/ui";
+import { Alert, Button, buttonVariants, PageHeader, SectionCard, Spinner, toast } from "@metap/ui";
 import { useTranslation } from "react-i18next";
 import {
   createRecord,
@@ -14,6 +14,10 @@ import { ApiErrorMessage } from "../api/ApiErrorMessage";
 import { useEntity } from "../metadata/useEntity";
 import { FieldInput } from "../field/FieldInput";
 import { useEntityLabels } from "../i18n/useEntityLabels";
+import { BackLink } from "../navigation/BackLink";
+import { useNavigationAdapter } from "../navigation/NavigationContext";
+import { nameField, splitFields } from "../metadata/fieldRoles";
+import type { EntityField } from "../metadata/types";
 
 type RecordDto = ApiRecord;
 
@@ -53,7 +57,8 @@ export function GeneratedForm({
   hiddenFields?: string[];
 }) {
   const { t } = useTranslation();
-  const { entityLabel, fieldLabel } = useEntityLabels(entityName);
+  const { entityLabel, listLabel, fieldLabel } = useEntityLabels(entityName);
+  const nav = useNavigationAdapter();
   const invalidateRecords = useInvalidateRecords();
   const { data: entity, isLoading: entityLoading, error: entityError } = useEntity(entityName);
   const {
@@ -183,42 +188,81 @@ export function GeneratedForm({
   // button with no explanation).
   const saveDisabled = Boolean(recordId) && !isDirty;
 
+  const { main, aside } = splitFields(
+    entity.fields.filter(
+      (field) =>
+        field.kind !== "id" &&
+        // A record starts in the first state, and only a transition changes it.
+        field.name !== entity.workflow?.stateField &&
+        !hiddenFields.includes(field.name),
+    ),
+  );
+  const name = nameField(entity);
+  const input = (field: EntityField) => (
+    <div
+      key={field.name}
+      className={
+        field === name || field.widget === "textarea" || field.kind === "json"
+          ? "sm:col-span-2"
+          : undefined
+      }
+    >
+      <FieldInput
+        field={field}
+        entityName={entityName}
+        label={fieldLabel(field.name, field.label)}
+        value={formData[field.name]}
+        onChange={(value) => setFieldValue(field.name, value)}
+        error={fieldErrors[field.name]?.join(", ")}
+        disabled={writableFields ? !writableFields.has(field.name) : false}
+      />
+    </div>
+  );
+  const back = recordId ? nav.toRecordDetail(entityName, recordId) : nav.toRecordList(entityName);
+  const recordName = existing && name ? existing.data[name.name] : undefined;
+
   return (
-    <div className="mx-auto max-w-sm py-8">
-      <h2 className="mb-4 text-xl font-semibold text-foreground">
-        {recordId
-          ? t("form.editTitle", { label: entityLabel(entity.label) })
-          : t("form.newTitle", { label: entityLabel(entity.label) })}
-      </h2>
-      {recordId && isDirty ? (
-        <p className="mb-2 text-sm text-muted-foreground">{t("form.unsavedChanges")}</p>
-      ) : null}
+    <div>
+      <PageHeader
+        back={
+          <BackLink to={back}>
+            {typeof recordName === "string" && recordName
+              ? recordName
+              : listLabel(entity.listViews[0]?.label ?? entity.label)}
+          </BackLink>
+        }
+        title={t(recordId ? "form.editTitle" : "form.newTitle", {
+          label: entityLabel(entity.label),
+        })}
+      />
       {formError ? (
         <Alert variant="destructive" className="mb-4">
           {formError}
         </Alert>
       ) : null}
-      <div className="flex flex-col gap-4">
-        {entity.fields
-          .filter(
-            (field) =>
-              field.kind !== "id" &&
-              // A record starts in the first state, and only a transition changes it.
-              field.name !== entity.workflow?.stateField &&
-              !hiddenFields.includes(field.name),
-          )
-          .map((field) => (
-            <FieldInput
-              key={field.name}
-              field={field}
-              entityName={entityName}
-              label={fieldLabel(field.name, field.label)}
-              value={formData[field.name]}
-              onChange={(value) => setFieldValue(field.name, value)}
-              error={fieldErrors[field.name]?.join(", ")}
-              disabled={writableFields ? !writableFields.has(field.name) : false}
-            />
-          ))}
+      <div className="grid items-start gap-4 lg:grid-cols-3">
+        <SectionCard
+          title={t("common.details")}
+          className={aside.length > 0 ? "lg:col-span-2" : "lg:col-span-3"}
+        >
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{main.map(input)}</div>
+        </SectionCard>
+        {aside.length > 0 ? (
+          <SectionCard title={t("common.properties")}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+              {aside.map(input)}
+            </div>
+          </SectionCard>
+        ) : null}
+      </div>
+      {/* Stays in sight on a long form. */}
+      <div className="sticky -bottom-4 z-10 -mb-4 mt-4 md:-bottom-6 md:-mb-6 flex items-center justify-end gap-2 border-t border-border bg-background py-3">
+        {recordId && isDirty ? (
+          <p className="mr-auto text-sm text-muted-foreground">{t("form.unsavedChanges")}</p>
+        ) : null}
+        <nav.Link to={back} className={buttonVariants({ variant: "outline" })}>
+          {t("common.cancel")}
+        </nav.Link>
         <Button onClick={() => void handleSubmit()} loading={submitting} disabled={saveDisabled}>
           {t("common.save")}
         </Button>

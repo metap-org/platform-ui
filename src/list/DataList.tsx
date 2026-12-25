@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
   IconButton,
   Input,
+  PageHeader,
   Pagination,
   Select,
   Spinner,
@@ -25,8 +26,14 @@ export type DataListColumn<Row> = {
   /** Plain-text name for the column picker (defaults to `header` when it is a string). */
   label?: string;
   cell: (row: Row) => ReactNode;
-  /** A fixed CSS width (`"9rem"`, `"140px"`); columns without one share the rest evenly. */
+  /** A fixed CSS width (`"9rem"`, `"140px"`); columns without one share the rest by `grow`. */
   width?: string;
+  /** In pixels, for a column without a `width`. Below the sum of them the table scrolls. */
+  minWidth?: number;
+  /** How much of the free space it takes, next to 1 for most. */
+  grow?: number;
+  /** `right` for numbers and amounts. */
+  align?: "right";
   sortable?: boolean;
   /** Always shown: the column picker can't hide it. */
   required?: boolean;
@@ -77,8 +84,12 @@ export type DataListProps<Row> = {
   columnVisibilityKey?: string;
   sort?: DataListSort;
   onSortChange?: (sort: DataListSort) => void;
-  /** Controls after the built-in toolbar buttons (export, "New", ...). */
+  /** What one can do here, at the right of the title: links and, last, the one main button. */
   toolbar?: ReactNode;
+  /** Controls of the table itself, at the end of the line of the search (e.g. export). */
+  tools?: ReactNode;
+  /** For a list inside of a page that has a title of its own: `toolbar` moves to the table. */
+  embedded?: boolean;
   /** Shown between the toolbar and the table (e.g. an error from a row action). */
   banner?: ReactNode;
   selection?: DataListSelection<Row>;
@@ -87,21 +98,44 @@ export type DataListProps<Row> = {
   rowActionsWidth?: string;
   /** Makes the whole row clickable (e.g. to open a detail panel). */
   onRowClick?: (row: Row) => void;
-  /** Wraps the first visible column's cell, e.g. in a link to the row's detail page. */
+  /** The column that names a row. Defaults to the first visible one. */
+  primaryColumn?: string;
+  /** Wraps the cell of the primary column, e.g. in a link to the row's detail page. */
   wrapPrimaryCell?: (row: Row, cell: ReactNode) => ReactNode;
   paging?: DataListPaging;
   /** Height of the scrolling table body. */
   bodyClassName?: string;
 };
 
-/** Initial estimate only: `measureElement` corrects it to each row's real height once mounted.
- *  Compact rows since 2026-11-15 (`py-1.5` cells, `text-sm`, 28px row actions) are close to 40px. */
-const ROW_HEIGHT = 40;
+/** Initial estimate only: `measureElement` corrects it to each row's real height once mounted. */
+const ROW_HEIGHT = 41;
 const SELECTION_COLUMN_WIDTH = "40px";
 
 /** In pixels. */
-const LEAST_WIDTH = 720;
 const LEAST_COLUMN_WIDTH = 116;
+
+/** A click on a link or a control in a row is for that, and so is marking text. */
+function isForRow(target: EventTarget): boolean {
+  const control = "a,button,input,select,textarea,label,[role=checkbox],[role=menuitem]";
+  if (target instanceof Element && target.closest(control)) return false;
+  return !window.getSelection()?.toString();
+}
+
+function SearchIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      className="h-4 w-4"
+    >
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4 4" />
+    </svg>
+  );
+}
 
 function FilterIcon() {
   return (
@@ -214,16 +248,20 @@ export function DataList<Row>({
   sort = null,
   onSortChange,
   toolbar,
+  tools,
+  embedded = false,
   banner,
   selection,
   rowActions,
   rowActionsWidth = "140px",
   onRowClick,
+  primaryColumn,
   wrapPrimaryCell,
   paging,
-  bodyClassName = "h-[calc(100vh-200px)] min-h-[320px]",
+  bodyClassName = "max-h-[max(320px,calc(100vh-256px))]",
 }: DataListProps<Row>) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language;
   // The filter row starts collapsed: always-visible filter inputs cost a row of space even when
   // nobody filters. Collapsing only hides the inputs; applied filters stay applied.
   const [showFilters, setShowFilters] = useState(false);
@@ -280,19 +318,26 @@ export function DataList<Row>({
   // `grid-template-columns`. `role="table"/"row"/"cell"` restore the semantics.
   const gridTemplateColumns = [
     selection ? SELECTION_COLUMN_WIDTH : null,
-    ...visibleColumns.map((c) => c.width ?? "minmax(0, 1fr)"),
+    ...visibleColumns.map(
+      (c) => c.width ?? `minmax(${c.minWidth ?? LEAST_COLUMN_WIDTH}px, ${c.grow ?? 1}fr)`,
+    ),
     rowActions ? rowActionsWidth : null,
   ]
     .filter(Boolean)
     .join(" ");
 
-  // Below this width the table scrolls. The columns share the space evenly, so each has this much.
+  // Below this width the table scrolls.
   const widths = [
-    `${visibleColumns.length * LEAST_COLUMN_WIDTH}px`,
+    ...visibleColumns.map((c) => c.width ?? `${c.minWidth ?? LEAST_COLUMN_WIDTH}px`),
     selection ? SELECTION_COLUMN_WIDTH : "0px",
     rowActions ? rowActionsWidth : "0px",
   ];
-  const minWidth = `max(${LEAST_WIDTH}px, ${widths.join(" + ")})`;
+  const minWidth = `calc(${widths.join(" + ")})`;
+  const primaryKey = visibleColumns.some((c) => c.key === primaryColumn)
+    ? primaryColumn
+    : visibleColumns[0]?.key;
+  const empty = loading || Boolean(error) || rows.length === 0;
+  const selectedCount = selection?.selectedIds.size ?? 0;
 
   const total = paging?.total ?? null;
   const pageSize = paging?.pageSize ?? rows.length;
@@ -301,96 +346,113 @@ export function DataList<Row>({
   const pageSizeOptions = paging?.pageSizeOptions ?? [];
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 className="text-lg font-semibold tracking-tight text-foreground">{title}</h2>
-        {search ? (
-          // A line of its own on a phone, below the buttons.
-          <div className="order-last w-full sm:order-none sm:w-auto sm:max-w-xs sm:flex-1">
-            <Input
-              type="search"
-              aria-label={t("common.search")}
-              placeholder={search.placeholder ?? t("common.searchPlaceholder")}
-              value={search.value}
-              onChange={(event) => search.onChange(event.currentTarget.value)}
-            />
-          </div>
-        ) : null}
-        <div className="flex flex-wrap items-center gap-2 whitespace-nowrap">
-          {hasFilters ? (
-            <IconButton
-              variant={showFilters || filtersActive ? "outline" : "ghost"}
-              size="sm"
-              aria-label={t("common.toggleFilters")}
-              title={t("common.toggleFilters")}
-              onClick={() => setShowFilters((prev) => !prev)}
-              icon={<FilterIcon />}
-            />
-          ) : null}
-          {onRefresh ? (
-            <IconButton
-              variant="ghost"
-              size="sm"
-              aria-label={t("common.refresh")}
-              disabled={refreshing}
-              onClick={onRefresh}
-              icon={<RefreshIcon spinning={refreshing} />}
-            />
-          ) : null}
-          {columnVisibilityKey ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <IconButton
-                  variant="ghost"
-                  size="sm"
-                  aria-label={t("common.columns")}
-                  title={t("common.columns")}
-                  icon={<ColumnsIcon />}
-                />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>{t("common.columns")}</DropdownMenuLabel>
-                {columns.map((column) => {
-                  const label =
-                    column.label ??
-                    (typeof column.header === "string" ? column.header : column.key);
-                  return (
-                    <DropdownMenuCheckboxItem
-                      key={column.key}
-                      checked={column.required || !hidden.has(column.key)}
-                      disabled={column.required}
-                      title={
-                        column.required ? t("common.columnsRequiredHint", { label }) : undefined
-                      }
-                      // Keeps the menu open so several columns can be toggled in a row.
-                      onSelect={(event) => event.preventDefault()}
-                      onCheckedChange={() => toggleColumn(column.key)}
-                    >
-                      {label}
-                    </DropdownMenuCheckboxItem>
-                  );
-                })}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : null}
-          {toolbar}
-        </div>
-      </div>
-      {selection && selection.selectedIds.size > 0 ? (
-        <div className="flex items-center justify-between gap-4 rounded-md border border-border bg-muted/40 px-4 py-2">
-          <span className="text-sm text-foreground">
-            {t("common.selectedCount", { count: selection.selectedIds.size })}
-          </span>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={() => selection.onChange(new Set())}>
-              {t("common.clearSelection")}
-            </Button>
-            {selection.actions}
-          </div>
-        </div>
-      ) : null}
-      {banner}
+    <div className="flex flex-col">
+      {embedded ? null : <PageHeader title={title} actions={toolbar} />}
+      {banner ? <div className="mb-4">{banner}</div> : null}
       <Card className="overflow-hidden">
+        {/* The search is at the same place and as wide on every list, whatever stands next to it. While
+            rows are selected, this line is about them, and the table does not move. */}
+        <div className="flex h-12 items-center gap-2 border-b border-border px-2">
+          {selection && selectedCount > 0 ? (
+            <>
+              <span className="pl-1 text-sm font-medium text-foreground">
+                {t("common.selectedCount", { count: selectedCount })}
+              </span>
+              {selection.actions}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="ml-auto"
+                onClick={() => selection.onChange(new Set())}
+              >
+                {t("common.clearSelection")}
+              </Button>
+            </>
+          ) : (
+            <>
+              {search ? (
+                <div className="w-full min-w-0 sm:w-72 sm:shrink-0">
+                  <Input
+                    type="search"
+                    className="h-8"
+                    startAdornment={<SearchIcon />}
+                    aria-label={t("common.search")}
+                    placeholder={search.placeholder ?? t("common.searchPlaceholder")}
+                    value={search.value}
+                    onChange={(event) => search.onChange(event.currentTarget.value)}
+                  />
+                </div>
+              ) : null}
+              {hasFilters ? (
+                <Button
+                  variant={showFilters || filtersActive ? "outline" : "ghost"}
+                  size="sm"
+                  className={filtersActive ? "border-primary/40 text-primary" : ""}
+                  aria-label={t("common.toggleFilters")}
+                  aria-expanded={showFilters}
+                  onClick={() => setShowFilters((prev) => !prev)}
+                >
+                  <FilterIcon />
+                  <span className="hidden sm:inline">{t("common.toggleFilters")}</span>
+                </Button>
+              ) : null}
+              <div className="ml-auto flex shrink-0 items-center gap-1">
+                {embedded ? toolbar : null}
+                {tools}
+                {columnVisibilityKey ? (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <IconButton
+                        variant="ghost"
+                        size="sm"
+                        className="hidden sm:inline-flex"
+                        aria-label={t("common.columns")}
+                        title={t("common.columns")}
+                        icon={<ColumnsIcon />}
+                      />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuLabel>{t("common.columns")}</DropdownMenuLabel>
+                      {columns.map((column) => {
+                        const label =
+                          column.label ??
+                          (typeof column.header === "string" ? column.header : column.key);
+                        return (
+                          <DropdownMenuCheckboxItem
+                            key={column.key}
+                            checked={column.required || !hidden.has(column.key)}
+                            disabled={column.required}
+                            title={
+                              column.required
+                                ? t("common.columnsRequiredHint", { label })
+                                : undefined
+                            }
+                            // Keeps the menu open so several columns can be toggled in a row.
+                            onSelect={(event) => event.preventDefault()}
+                            onCheckedChange={() => toggleColumn(column.key)}
+                          >
+                            {label}
+                          </DropdownMenuCheckboxItem>
+                        );
+                      })}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : null}
+                {onRefresh ? (
+                  <IconButton
+                    variant="ghost"
+                    size="sm"
+                    aria-label={t("common.refresh")}
+                    title={t("common.refresh")}
+                    disabled={refreshing}
+                    onClick={onRefresh}
+                    icon={<RefreshIcon spinning={refreshing} />}
+                  />
+                ) : null}
+              </div>
+            </>
+          )}
+        </div>
         <div ref={scrollContainerRef} className={`${bodyClassName} overflow-auto`}>
           {/* Scrolls horizontally on a narrow viewport instead of squeezing every column. */}
           <div role="table" className="text-sm" style={{ minWidth }}>
@@ -401,7 +463,7 @@ export function DataList<Row>({
                 style={{ gridTemplateColumns }}
               >
                 {selection ? (
-                  <div role="columnheader" className="flex h-9 items-center px-md">
+                  <div role="columnheader" className="flex h-9 items-center px-sm">
                     {selectableIds.length > 0 ? (
                       <Checkbox
                         aria-label={t("common.selectAllLoaded")}
@@ -427,7 +489,7 @@ export function DataList<Row>({
                       onClick={
                         sortable ? () => onSortChange?.(nextSort(sort, column.key)) : undefined
                       }
-                      className={`flex h-9 items-center truncate px-md text-xs font-semibold uppercase tracking-wide text-muted-foreground${sortable ? " cursor-pointer select-none hover:text-foreground" : ""}`}
+                      className={`flex h-9 items-center truncate px-sm text-xs font-medium text-muted-foreground${column.align === "right" ? " justify-end" : ""}${sortable ? " cursor-pointer select-none hover:text-foreground" : ""}`}
                     >
                       {column.header}
                       {active && sort ? (
@@ -437,11 +499,8 @@ export function DataList<Row>({
                   );
                 })}
                 {rowActions ? (
-                  <div
-                    role="columnheader"
-                    className="flex h-9 items-center px-md text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-                  >
-                    {t("common.actions")}
+                  <div role="columnheader" className="flex h-9 items-center px-sm">
+                    <span className="sr-only">{t("common.actions")}</span>
                   </div>
                 ) : null}
               </div>
@@ -456,7 +515,7 @@ export function DataList<Row>({
                     <div
                       key={column.key}
                       role="columnheader"
-                      className="flex h-9 items-center px-md"
+                      className="flex h-9 items-center px-sm"
                     >
                       {column.filter ?? null}
                     </div>
@@ -468,7 +527,7 @@ export function DataList<Row>({
             <div
               role="rowgroup"
               className="relative"
-              style={{ height: rowVirtualizer.getTotalSize() }}
+              style={empty ? undefined : { height: rowVirtualizer.getTotalSize() }}
             >
               {loading ? (
                 <div role="row">
@@ -499,10 +558,12 @@ export function DataList<Row>({
                       role="row"
                       ref={rowVirtualizer.measureElement}
                       data-index={virtualRow.index}
-                      onClick={onRowClick ? () => onRowClick(row) : undefined}
-                      // Zebra striping on top of the hover colour, so a hovered row still reads
-                      // clearly regardless of parity.
-                      className={`absolute grid w-full border-b border-border transition-colors hover:bg-muted/30${virtualRow.index % 2 === 1 ? " bg-muted/10" : ""}${onRowClick ? " cursor-pointer" : ""}`}
+                      onClick={
+                        onRowClick
+                          ? (event) => isForRow(event.target) && onRowClick(row)
+                          : undefined
+                      }
+                      className={`absolute grid w-full border-b border-border transition-colors last:border-b-0 ${selection?.selectedIds.has(id) ? "bg-primary/5" : "hover:bg-muted/50"}${onRowClick ? " cursor-pointer" : ""}`}
                       style={{
                         transform: `translateY(${virtualRow.start}px)`,
                         gridTemplateColumns,
@@ -511,7 +572,7 @@ export function DataList<Row>({
                       {selection ? (
                         <div
                           role="cell"
-                          className="flex items-center px-md py-1.5"
+                          className="flex items-center px-sm py-1.5"
                           onClick={(event) => event.stopPropagation()}
                         >
                           {isSelectable(row) ? (
@@ -523,21 +584,23 @@ export function DataList<Row>({
                           ) : null}
                         </div>
                       ) : null}
-                      {visibleColumns.map((column, index) => (
+                      {visibleColumns.map((column) => (
                         <div
                           key={column.key}
                           role="cell"
-                          className="flex min-w-0 items-center truncate px-md py-1.5 text-sm"
+                          className={`flex min-w-0 items-center px-sm py-2 text-sm tabular-nums${column.align === "right" ? " justify-end" : ""}`}
                         >
-                          {index === 0 && wrapPrimaryCell
-                            ? wrapPrimaryCell(row, column.cell(row))
-                            : column.cell(row)}
+                          <div className="min-w-0 truncate">
+                            {column.key === primaryKey && wrapPrimaryCell
+                              ? wrapPrimaryCell(row, column.cell(row))
+                              : column.cell(row)}
+                          </div>
                         </div>
                       ))}
                       {rowActions ? (
                         <div
                           role="cell"
-                          className="flex items-center px-md py-1.5"
+                          className="flex items-center justify-end px-sm py-1.5"
                           onClick={(event) => event.stopPropagation()}
                         >
                           <div className="flex items-center gap-1 whitespace-nowrap">
@@ -553,14 +616,14 @@ export function DataList<Row>({
           </div>
         </div>
         {paging ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-3 py-2">
             <span className="text-sm text-muted-foreground">
               {total === null
                 ? t("common.rowsShown", { count: rows.length })
                 : t("common.rowsTotal", {
-                    from: total === 0 ? 0 : (page - 1) * pageSize + 1,
-                    to: (page - 1) * pageSize + rows.length,
-                    total,
+                    from: (total === 0 ? 0 : (page - 1) * pageSize + 1).toLocaleString(locale),
+                    to: ((page - 1) * pageSize + rows.length).toLocaleString(locale),
+                    total: total.toLocaleString(locale),
                   })}
             </span>
             <div className="flex items-center gap-3">

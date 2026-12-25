@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@metap/ui";
+import { PageHeader, Tabs, TabsContent, TabsList, TabsTrigger } from "@metap/ui";
 import { useTranslation } from "react-i18next";
 import { AdminOnly } from "../auth/AdminOnly";
 import { WorkspaceAuditTab } from "./WorkspaceAuditTab";
@@ -60,16 +60,15 @@ function WorkspaceAdminContent({ defaultTab }: { defaultTab: WorkspaceAdminTab }
   const { t } = useTranslation();
   const [tab, setTab] = useState<WorkspaceAdminTab>(() => tabFromUrl() ?? defaultTab);
   return (
-    <div className="flex flex-col gap-3">
-      <div>
-        <h1 className="text-lg font-semibold tracking-tight text-foreground">
-          {t("workspace.title")}
-        </h1>
-        <p className="text-sm text-muted-foreground">{t("workspace.subtitle")}</p>
-      </div>
+    <div>
+      <PageHeader title={t("workspace.title")} description={t("workspace.subtitle")} />
       {/* Narrow screens: a horizontal strip. */}
-      <Tabs value={tab} onValueChange={(v) => setTab(v as WorkspaceAdminTab)} className="md:hidden">
-        <TabsList className="w-full justify-start overflow-x-auto">
+      <Tabs
+        value={tab}
+        onValueChange={(v) => setTab(v as WorkspaceAdminTab)}
+        className="mb-4 md:hidden"
+      >
+        <TabsList variant="line" className="overflow-x-auto">
           {TABS.map((key) => (
             <TabsTrigger key={key} value={key}>
               {t(TAB_LABEL_KEYS[key])}

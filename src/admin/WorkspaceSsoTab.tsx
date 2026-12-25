@@ -145,7 +145,7 @@ function SsoForm({ saved }: { saved: SsoConfig }) {
         description={t("workspace.ssoDescription")}
         actions={
           <>
-            <Badge variant={saved.configured && saved.enabled ? "success" : "outline"}>
+            <Badge variant={saved.configured && saved.enabled ? "success-soft" : "outline"}>
               {!saved.configured
                 ? t("workspace.ssoNotConfigured")
                 : saved.enabled

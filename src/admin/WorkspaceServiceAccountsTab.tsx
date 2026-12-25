@@ -71,7 +71,7 @@ export function WorkspaceServiceAccountsTab() {
       header: t("workspace.saStatus"),
       width: "8rem",
       cell: (a) => (
-        <Badge variant={a.status === "active" ? "success" : "secondary"}>
+        <Badge variant={a.status === "active" ? "success-soft" : "secondary"}>
           {t(`admin.users.status_${a.status}`)}
         </Badge>
       ),
@@ -265,7 +265,7 @@ function ApiKeysPanel({ account }: { account: ServiceAccount }) {
                     <Badge
                       variant={
                         state === "active"
-                          ? "success"
+                          ? "success-soft"
                           : state === "expired"
                             ? "warning"
                             : "secondary"

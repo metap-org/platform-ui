@@ -56,7 +56,8 @@ export function ReferenceFieldValue({
     return (
       <navAdapter.Link
         to={navAdapter.toRecordDetail(refEntity, id)}
-        className="text-primary underline-offset-4 hover:underline"
+        // In a list the first column is the way into a row. A second blue one would compete with it.
+        className={`underline-offset-4 hover:underline ${batchMode ? "" : "text-primary"}`}
       >
         {label}
       </navAdapter.Link>

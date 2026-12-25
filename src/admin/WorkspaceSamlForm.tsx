@@ -132,7 +132,7 @@ export function SamlForm({ saved }: { saved: SamlConfig }) {
         description={t("workspace.samlDescription")}
         actions={
           <>
-            <Badge variant={saved.configured && saved.enabled ? "success" : "outline"}>
+            <Badge variant={saved.configured && saved.enabled ? "success-soft" : "outline"}>
               {!saved.configured
                 ? t("workspace.ssoNotConfigured")
                 : saved.enabled
