@@ -42,6 +42,13 @@ export function formatDateTime(value: string | number | Date, locale?: string): 
   return dateTimeFormat(locale, FULL_DATE_TIME).format(date);
 }
 
+/** The day alone, in the UI locale. */
+export function formatDate(value: string | number | Date, locale?: string): string {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return dateTimeFormat(locale, { year: "numeric", month: "numeric", day: "numeric" }).format(date);
+}
+
 /** `2026-09-03T10:00:00Z` -> `Sep 3, 10:00`. For an already-truncated bucket timestamp (e.g. a
  *  time-series axis label), so only has to be short enough to fit an axis, not a full date.
  *  Moved here from `metap-demo-waf/data-plane/web` (2026-09-05) — pure formatting, no business vocabulary. */

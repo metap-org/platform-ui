@@ -3,7 +3,7 @@ import { Alert, Badge, Button, DateTimePicker, Input, Select, Spinner } from "@m
 import { useTranslation } from "react-i18next";
 import { ApiErrorMessage } from "../api/ApiErrorMessage";
 import { useTenantUsers } from "../auth/useTenantUsers";
-import { relativeTime, formatDateTime } from "../lib/dates";
+import { formatDate, formatDateTime, relativeTime } from "../lib/dates";
 import {
   downloadAuditExport,
   useAuditEntries,
@@ -60,6 +60,7 @@ export function WorkspaceAuditTab() {
   const [error, setError] = useState<unknown>(null);
   const audit = useAuditEntries(applied);
   const entries = audit.data?.pages.flatMap((p) => p.entries) ?? [];
+  const archivedBefore = audit.data?.pages.at(-1)?.archivedBefore;
   const who = (id: string) =>
     id ? (people.find((p) => p.id === id)?.email ?? id.slice(0, 8)) : t("workspace.auditSystem");
 
@@ -196,7 +197,8 @@ export function WorkspaceAuditTab() {
                 seq: report.brokenSeq,
                 reason: report.reason,
                 count: report.checked,
-              })}
+              })}{" "}
+          {report.archived ? t("workspace.auditChainArchived", { count: report.archived }) : null}
         </Alert>
       ) : null}
 
@@ -224,6 +226,11 @@ export function WorkspaceAuditTab() {
         >
           {t("workspace.auditMore")}
         </Button>
+      ) : null}
+      {archivedBefore ? (
+        <p className="text-xs text-muted-foreground">
+          {t("detail.auditArchived", { date: formatDate(archivedBefore, i18n.language) })}
+        </p>
       ) : null}
     </div>
   );

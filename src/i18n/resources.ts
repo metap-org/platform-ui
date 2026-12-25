@@ -134,6 +134,8 @@ const en = {
     auditAllObjects: "All objects",
     auditLoadMore: "Load more",
     auditShown: "{{count}} entries shown",
+    auditArchived:
+      "Entries up to {{date}} may only be in the archive. Support can bring them back.",
     auditFieldsChanged_one: "{{count}} field",
     auditFieldsChanged_other: "{{count}} fields",
     auditNoFieldChanges: "No field changes",
@@ -422,6 +424,8 @@ const en = {
     auditChainOk_other: "The log is intact: {{count}} entries checked, up to #{{head}}.",
     auditChainBroken:
       "The log was altered at entry #{{seq}} ({{reason}}). {{count}} entries checked.",
+    auditChainArchived_one: "{{count}} older entry is in the archive.",
+    auditChainArchived_other: "{{count}} older entries are in the archive.",
     auditEmpty: "No entries match.",
     auditMore: "Load more",
     auditSystem: "System",
@@ -1133,6 +1137,8 @@ const vi = {
     auditAllObjects: "Mọi đối tượng",
     auditLoadMore: "Tải thêm",
     auditShown: "Đang hiện {{count}} mục",
+    auditArchived:
+      "Các mục tới {{date}} có thể chỉ còn trong kho lưu trữ. Bộ phận hỗ trợ có thể lấy lại.",
     auditFieldsChanged_one: "{{count}} trường",
     auditFieldsChanged_other: "{{count}} trường",
     auditNoFieldChanges: "Không đổi trường nào",
@@ -1422,6 +1428,8 @@ const vi = {
     auditChainOk_one: "Nhật ký nguyên vẹn: đã kiểm {{count}} mục, tới #{{head}}.",
     auditChainOk_other: "Nhật ký nguyên vẹn: đã kiểm {{count}} mục, tới #{{head}}.",
     auditChainBroken: "Nhật ký bị sửa ở mục #{{seq}} ({{reason}}). Đã kiểm {{count}} mục.",
+    auditChainArchived_one: "{{count}} mục cũ hơn nằm trong kho lưu trữ.",
+    auditChainArchived_other: "{{count}} mục cũ hơn nằm trong kho lưu trữ.",
     auditEmpty: "Không có mục nào khớp.",
     auditMore: "Tải thêm",
     auditSystem: "Hệ thống",
