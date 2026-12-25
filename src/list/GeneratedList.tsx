@@ -1,3 +1,4 @@
+import { csvCell, downloadText } from "../lib/csv";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useConfirm } from "../shell/useConfirm";
 import { useSearchParams } from "react-router-dom";
@@ -75,31 +76,11 @@ function hiddenColumnsStorageKey(entityName: string, listViewName: string): stri
   return `platform-ui.list.hiddenColumns.${entityName}.${listViewName}`;
 }
 
-/** CSV cell escaping (RFC 4180-ish, enough for the ASCII-heavy metadata-driven values this
- *  produces): quote a value that contains a comma/quote/newline, doubling any embedded quote.
- *  Text that a spreadsheet would run as a formula gets a `'` in front: many values were typed by
- *  strangers. A number or a phone number that starts with a sign stays as it is. */
+/** A value of a record as a cell of a CSV file. */
 function toCsvCell(value: unknown): string {
-  let str =
-    value === null || value === undefined
-      ? ""
-      : typeof value === "object"
-        ? JSON.stringify(value)
-        : String(value);
-  if (/^[=@\t\r]|^[+-](?![\d\s().-]*$)/.test(str)) str = `'${str}`;
-  return /[",\r\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
-}
-
-function downloadTextFile(filename: string, content: string, mimeType: string) {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  if (value === null || value === undefined) return "";
+  if (typeof value === "number") return csvCell(value);
+  return csvCell(typeof value === "object" ? JSON.stringify(value) : String(value));
 }
 
 /** Shared by both export modes below — `exportLoadedRecords` (rows already in memory) and
@@ -116,7 +97,7 @@ function formatAndDownloadRecords(
       fields.map(toCsvCell).join(","),
       ...records.map((record) => fields.map((f) => toCsvCell(record.data[f])).join(",")),
     ];
-    downloadTextFile(`${entityName}.csv`, lines.join("\n"), "text/csv;charset=utf-8;");
+    downloadText(`${entityName}.csv`, lines.join("\n"), "text/csv;charset=utf-8;");
     return;
   }
   const rows = records.map((record) => {
@@ -126,7 +107,7 @@ function formatAndDownloadRecords(
     }
     return row;
   });
-  downloadTextFile(`${entityName}.json`, JSON.stringify(rows, null, 2), "application/json");
+  downloadText(`${entityName}.json`, JSON.stringify(rows, null, 2), "application/json");
 }
 
 /** Exports exactly the rows currently loaded in the virtualizer's `records` array — same "loaded

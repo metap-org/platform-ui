@@ -36,11 +36,15 @@ function formatNumber(value: unknown): string {
   return typeof value === "number" ? numberFormatter.format(value) : safeString(value);
 }
 
+/** An amount as the server sends it. It is unknown when it is absent. */
+export type Amount = number | string | null | undefined;
+
 const amountFormats = new Map<string, Intl.NumberFormat>();
 
 /** An amount of money, which the server sends as a number or as decimal text. Without a currency it
- *  has two decimals, so that amounts below each other line up. */
+ *  has two decimals, so that amounts below each other line up. One that is unknown is a dash. */
 export function formatAmount(value: unknown, locale?: string, currency?: string): string {
+  if (value === null || value === undefined || value === "") return "—";
   const amount = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
   if (typeof amount !== "number" || Number.isNaN(amount)) return safeString(value);
   const key = `${locale ?? ""}|${currency ?? ""}`;

@@ -24,8 +24,8 @@ Chuẩn đầy đủ (tầng, nơi đặt mã, quy tắc API, i18n, hiệu năng
 
 `admin/` màn quản trị (người dùng, vai trò, chính sách, cron, workspace), `auth/` đăng nhập, MFA, khoá bảo mật,
 passkey, phiên, `api/` client và hook REST, `detail/` `form/` `list/` `workflow/` màn sinh từ metadata, `field/`
-render và format theo `FieldKind`, `metadata/` kiểu và hook entity, `navigation/` `shell/` khung ứng dụng, `i18n/`
-chuỗi vi/en, `hooks/` hook logic dùng chung, `lib/` hàm thuần (`dates.ts` formatter có cache).
+render và format theo `FieldKind`, `metadata/` kiểu và hook entity, `navigation/` `shell/` khung ứng dụng, `import/` khung nhập
+dữ liệu từ file CSV (`useImport`, `ImportPage`: app khai cách đọc, kiểm và lưu một dòng), `i18n/` chuỗi vi/en, `hooks/` hook logic dùng chung, `lib/` hàm thuần (`dates.ts` formatter có cache).
 
 ## Nguyên tắc hiệu năng UI (2026-11-21)
 
@@ -71,6 +71,7 @@ padding hay `max-w-*` riêng ở trang: shell đã có padding.
 ```bash
 pnpm install
 pnpm typecheck
+pnpm test
 pnpm lint
 pnpm format:check
 pnpm generate:types   # sinh src/metadata/generated-types.ts từ backend đang chạy ở :3000
