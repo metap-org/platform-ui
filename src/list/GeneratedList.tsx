@@ -31,6 +31,10 @@ import { ReferencedByErrorMessage } from "../api/ReferencedByErrorMessage";
 import { FieldValue } from "../field/FieldValue";
 import { useEntity } from "../metadata/useEntity";
 import { useEntityLabels } from "../i18n/useEntityLabels";
+import { useLocale } from "../i18n/LocaleProvider";
+import { formatDate, formatDateTime } from "../lib/dates";
+import { currencyField, nameField } from "../metadata/fieldRoles";
+import { columnShape } from "./columnShape";
 import { useNavigationAdapter } from "../navigation/NavigationContext";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { DataList, type DataListColumn, type DataListSort } from "./DataList";
@@ -45,24 +49,10 @@ const DEFAULT_PAGE_SIZE = 25;
 /** URL params this list owns besides per-field filters, so hydration never mistakes them for one. */
 const RESERVED_URL_PARAMS = new Set(["sort", "limit", "cursor", "q", "page", "size", "tab"]);
 
-function EyeIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="h-5 w-5"
-    >
-      <path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
-  );
-}
+/** Sorts by the time at which a record was made. */
+const CREATED = "createdAt";
 
-function TrashIcon() {
+function DownloadIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -71,9 +61,9 @@ function TrashIcon() {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="h-5 w-5"
+      className="h-4 w-4"
     >
-      <path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m3 0-1 14a2 2 0 01-2 2H7a2 2 0 01-2-2L4 6h16z" />
+      <path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14" />
     </svg>
   );
 }
@@ -193,13 +183,12 @@ function sortParamOf(sort: SortState): string | undefined {
  *  buttons and bulk actions stay the list's own, so an app screen never reimplements them. */
 export type GeneratedListProps = {
   entityName: string;
-  /** Replaces the entity label in the page heading. */
+  /** Replaces the label of the list view in the page heading. */
   title?: string;
   /** Extra controls in the toolbar, next to the built-in ones (e.g. an "Add zone" wizard link). */
   actions?: ReactNode;
-  /** Where the row's primary cell links to; turns the first visible column into a link. It is also
-   *  where the row's "view" icon goes, so an entity with its own detail page never falls back to
-   *  the generic record screen (and its generic edit form). */
+  /** Where a row leads: a click on it, and the link on the column that names it. Defaults to the page
+   *  of the record. */
   rowHref?: (record: ApiRecord) => string;
   /** Per-column cell renderers keyed by field name — a derived or styled cell without leaving the
    *  generated list. Return `undefined` to fall back to the default rendering for that row. */
@@ -212,6 +201,8 @@ export type GeneratedListProps = {
   /** Hides the New button and every delete control for a list that is read-only by design
    *  (e.g. a read model), independent of permissions. */
   readOnly?: boolean;
+  /** For a list on a tab of a page: it has no title of its own. */
+  embedded?: boolean;
 };
 
 export function GeneratedList({
@@ -223,10 +214,12 @@ export function GeneratedList({
   baseFilters,
   newHref,
   readOnly = false,
+  embedded = false,
 }: GeneratedListProps) {
   const { t } = useTranslation();
   const { confirm, confirmDialog } = useConfirm();
-  const { entityLabel, fieldLabel, valueLabel } = useEntityLabels(entityName);
+  const { locale } = useLocale();
+  const { entityLabel, listLabel, fieldLabel, valueLabel } = useEntityLabels(entityName);
   const navAdapter = useNavigationAdapter();
   const invalidateRecords = useInvalidateRecords();
   const { data: entity, isLoading: entityLoading, error: entityError } = useEntity(entityName);
@@ -251,7 +244,6 @@ export function GeneratedList({
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [deleteError, setDeleteError] = useState<ApiError | Error | null>(null);
-  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   // Selection is scoped to the rows on screen only, not "every record matching the current
   // filter": silently expanding a bulk delete to rows the user has never seen would be a surprise.
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -424,36 +416,10 @@ export function GeneratedList({
 
   // Narrowed to plain values here, outside any nested function — TS's control-flow narrowing of
   // `listView`/`entity` from the guards above doesn't extend into nested closures.
-  const listViewFields = listView.fields;
+  // On the page of a product, each row would name that product again.
+  const listViewFields = listView.fields.filter((name) => !baseFilters || !(name in baseFilters));
   const fieldDisplayHints = entity.fieldDisplayHints;
   const requiredFieldNames = new Set(listView.requiredFields ?? []);
-
-  async function handleDelete(record: RecordDto) {
-    if (!(await confirm(t("common.deleteConfirm")))) {
-      return;
-    }
-
-    setDeleteError(null);
-    setPendingDeleteId(record.id);
-    try {
-      await deleteRecord(entityName, record.id, record.version);
-      toast(t("common.deleteSuccess"));
-      setSelectedIds((prev) => {
-        if (!prev.has(record.id)) {
-          return prev;
-        }
-        const next = new Set(prev);
-        next.delete(record.id);
-        return next;
-      });
-      invalidateRecords();
-      await refetch();
-    } catch (error) {
-      setDeleteError(error instanceof Error ? error : new Error(t("common.somethingWentWrong")));
-    } finally {
-      setPendingDeleteId(null);
-    }
-  }
 
   async function handleBulkDelete() {
     if (!(await confirm(t("common.bulkDeleteConfirm", { count: selectedIds.size })))) {
@@ -533,7 +499,7 @@ export function GeneratedList({
     if (field?.kind === "enum") {
       return (
         <Select
-          className="h-8 px-2 text-xs"
+          className="h-8 w-full px-2 text-xs"
           placeholder={t("common.any")}
           options={(field.enumValues ?? []).map((value) => ({
             value,
@@ -561,9 +527,17 @@ export function GeneratedList({
     );
   }
 
-  const columns: DataListColumn<RecordDto>[] = listViewFields.map((fieldName) => {
+  // An amount says its currency itself. A column that repeats it in each row would say nothing more.
+  const currency = currencyField(entity);
+  const shownFields = listViewFields.filter(
+    (name) =>
+      name !== currency?.name ||
+      !listViewFields.some((other) => fieldsByName.get(other)?.kind === "money"),
+  );
+  const columns: DataListColumn<RecordDto>[] = shownFields.map((fieldName) => {
     const field = fieldsByName.get(fieldName);
     return {
+      ...columnShape(field?.kind),
       key: fieldName,
       header: field ? fieldLabel(field.name, field.label) : "",
       label: field ? fieldLabel(field.name, field.label) : fieldName,
@@ -573,6 +547,7 @@ export function GeneratedList({
       cell: (record) => {
         const custom = cellRenderers?.[fieldName]?.(record);
         if (custom !== undefined) return custom;
+        const code = currency ? record.data[currency.name] : undefined;
         return field ? (
           <FieldValue
             field={field}
@@ -580,11 +555,29 @@ export function GeneratedList({
             relatedDisplay={record.relatedDisplay}
             entityName={entityName}
             fieldDisplayHints={fieldDisplayHints}
+            currency={typeof code === "string" ? code : undefined}
           />
         ) : null;
       },
     };
   });
+  // Each record has it, so an entity need not list it.
+  if (!fieldsByName.has(CREATED)) {
+    columns.push({
+      ...columnShape("datetime"),
+      key: CREATED,
+      header: t("common.created"),
+      label: t("common.created"),
+      sortable: true,
+      cell: (record) => (
+        <span title={formatDateTime(record.createdAt, locale)}>
+          {formatDate(record.createdAt, locale)}
+        </span>
+      ),
+    });
+  }
+  const hrefOf = (record: RecordDto) =>
+    rowHref ? rowHref(record) : navAdapter.toRecordDetail(entityName, record.id);
 
   const recordDeletable = (record: RecordDto) =>
     canDelete && record.capabilities?.canDelete !== false;
@@ -592,7 +585,8 @@ export function GeneratedList({
   return (
     <>
       <DataList
-        title={title ?? entityLabel(entity.label)}
+        title={title ?? listLabel(listView.label)}
+        embedded={embedded}
         rows={records}
         getRowId={(record) => record.id}
         columns={columns}
@@ -618,64 +612,72 @@ export function GeneratedList({
           setPage(1);
           setSort(next);
         }}
-        toolbar={
-          <>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                {/* `title` states the "loaded rows only" scope up front. */}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={exportingAllFormat !== null || records.length === 0}
-                  loading={exportingAllFormat !== null}
-                  title={
-                    exportingAllFormat !== null
-                      ? t("common.exportingAll", { count: exportedSoFar })
-                      : t("common.exportScopeHint")
-                  }
-                >
+        tools={
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              {/* `title` states the "loaded rows only" scope up front. */}
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={exportingAllFormat !== null || records.length === 0}
+                loading={exportingAllFormat !== null}
+                title={
+                  exportingAllFormat !== null
+                    ? t("common.exportingAll", { count: exportedSoFar })
+                    : t("common.exportScopeHint")
+                }
+              >
+                {exportingAllFormat !== null ? null : <DownloadIcon />}
+                <span className="hidden sm:inline">
                   {exportingAllFormat !== null
                     ? t("common.exportingAll", { count: exportedSoFar })
                     : t("common.export")}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>{t("common.exportLoadedGroup")}</DropdownMenuLabel>
-                <DropdownMenuItem
-                  disabled={exportingAllFormat !== null}
-                  onSelect={() => exportLoadedRecords("csv", entityName, listViewFields, records)}
-                >
-                  {t("common.exportCsv")}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  disabled={exportingAllFormat !== null}
-                  onSelect={() => exportLoadedRecords("json", entityName, listViewFields, records)}
-                >
-                  {t("common.exportJson")}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel title={t("common.exportAllScopeHint")}>
-                  {t("common.exportAllGroup")}
-                </DropdownMenuLabel>
-                <DropdownMenuItem
-                  disabled={exportingAllFormat !== null}
-                  onSelect={() => void handleExportAll("csv")}
-                >
-                  {t("common.exportAllCsv")}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  disabled={exportingAllFormat !== null}
-                  onSelect={() => void handleExportAll("json")}
-                >
-                  {t("common.exportAllJson")}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                </span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>{t("common.exportLoadedGroup")}</DropdownMenuLabel>
+              <DropdownMenuItem
+                disabled={exportingAllFormat !== null}
+                onSelect={() => exportLoadedRecords("csv", entityName, listViewFields, records)}
+              >
+                {t("common.exportCsv")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={exportingAllFormat !== null}
+                onSelect={() => exportLoadedRecords("json", entityName, listViewFields, records)}
+              >
+                {t("common.exportJson")}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel title={t("common.exportAllScopeHint")}>
+                {t("common.exportAllGroup")}
+              </DropdownMenuLabel>
+              <DropdownMenuItem
+                disabled={exportingAllFormat !== null}
+                onSelect={() => void handleExportAll("csv")}
+              >
+                {t("common.exportAllCsv")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={exportingAllFormat !== null}
+                onSelect={() => void handleExportAll("json")}
+              >
+                {t("common.exportAllJson")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        }
+        toolbar={
+          <>
             {actions}
             {canCreate ? (
               <navAdapter.Link
                 to={newHref ?? navAdapter.toNewRecord(entityName)}
-                className={buttonVariants({ variant: "default" })}
+                className={buttonVariants({
+                  variant: "default",
+                  size: embedded ? "sm" : "default",
+                })}
               >
                 {t("common.new")}
               </navAdapter.Link>
@@ -706,60 +708,34 @@ export function GeneratedList({
             </Alert>
           ) : null
         }
-        selection={{
-          selectedIds,
-          onChange: setSelectedIds,
-          isSelectable: recordDeletable,
-          actions: (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-destructive hover:text-destructive"
-              loading={bulkDeleting}
-              onClick={() => void handleBulkDelete()}
-            >
-              {t("common.bulkDelete", { count: selectedIds.size })}
-            </Button>
-          ),
-        }}
-        rowActions={(record) => {
-          const deleting = pendingDeleteId === record.id;
-          return (
-            <>
-              {/* A router link styled as a ghost icon button; `!`-important because the classes are
-                concatenated after `buttonVariants` without `cn()`'s conflict resolution. */}
-              <navAdapter.Link
-                to={rowHref ? rowHref(record) : navAdapter.toRecordDetail(entityName, record.id)}
-                className={`${buttonVariants({ variant: "ghost" })} !h-7 !w-7 !p-0`}
-                aria-label={t("common.view")}
-                title={t("common.view")}
-              >
-                <EyeIcon />
-              </navAdapter.Link>
-              {recordDeletable(record) ? (
-                <IconButton
-                  variant="ghost"
-                  size="sm"
-                  className="h-7 w-7 text-destructive hover:text-destructive"
-                  aria-label={t("common.delete")}
-                  title={t("common.delete")}
-                  disabled={pendingDeleteId !== null && !deleting}
-                  onClick={() => void handleDelete(record)}
-                  icon={deleting ? <Spinner size="sm" /> : <TrashIcon />}
-                />
-              ) : null}
-            </>
-          );
-        }}
-        wrapPrimaryCell={
-          rowHref
-            ? (record, cell) => (
-                <navAdapter.Link to={rowHref(record)} className="font-medium hover:underline">
-                  {cell}
-                </navAdapter.Link>
-              )
+        // Without anything to do for a selection there is nothing to select.
+        selection={
+          canDelete
+            ? {
+                selectedIds,
+                onChange: setSelectedIds,
+                isSelectable: recordDeletable,
+                actions: (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive hover:text-destructive"
+                    loading={bulkDeleting}
+                    onClick={() => void handleBulkDelete()}
+                  >
+                    {t("common.bulkDelete", { count: selectedIds.size })}
+                  </Button>
+                ),
+              }
             : undefined
         }
+        onRowClick={(record) => navAdapter.navigate(hrefOf(record))}
+        primaryColumn={nameField(entity)?.name}
+        wrapPrimaryCell={(record, cell) => (
+          <navAdapter.Link to={hrefOf(record)} className="font-medium hover:underline">
+            {cell}
+          </navAdapter.Link>
+        )}
         paging={{
           page,
           pageSize: limit,

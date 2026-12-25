@@ -14,9 +14,9 @@ export function useActionError() {
   };
 }
 
-export function statusVariant(status: UserStatus): "success" | "secondary" | "warning" {
-  if (status === "active") return "success";
-  if (status === "invited") return "warning";
+export function statusVariant(status: UserStatus): "success-soft" | "secondary" | "warning-soft" {
+  if (status === "active") return "success-soft";
+  if (status === "invited") return "warning-soft";
   return "secondary";
 }
 

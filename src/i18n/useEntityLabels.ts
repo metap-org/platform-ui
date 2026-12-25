@@ -10,6 +10,7 @@ export function useEntityLabels(entityName: string) {
   // `useCallback` so a caller that passes these down to a `memo`-wrapped child (none does today) gets a stable
   // reference across renders instead of a fresh closure every time this hook runs.
   const entityLabel = useCallback((fallback: string) => overrides?.entity ?? fallback, [overrides]);
+  const listLabel = useCallback((fallback: string) => overrides?.list ?? fallback, [overrides]);
   const fieldLabel = useCallback(
     (fieldName: string, fallback: string) => overrides?.fields?.[fieldName] ?? fallback,
     [overrides],
@@ -34,12 +35,21 @@ export function useEntityLabels(entityName: string) {
   return useMemo(
     () => ({
       entityLabel,
+      listLabel,
       fieldLabel,
       transitionLabel,
       valueLabel,
       relatedViewLabel,
       actionLabel,
     }),
-    [entityLabel, fieldLabel, transitionLabel, valueLabel, relatedViewLabel, actionLabel],
+    [
+      entityLabel,
+      listLabel,
+      fieldLabel,
+      transitionLabel,
+      valueLabel,
+      relatedViewLabel,
+      actionLabel,
+    ],
   );
 }

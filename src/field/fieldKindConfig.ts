@@ -21,8 +21,37 @@ function safeString(value: unknown): string {
   return JSON.stringify(value);
 }
 
+/** An entry of a list. One with simple values, such as a price of a region, reads `region: us · cost: 3.5`. */
+function readable(value: unknown): string {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return safeString(value);
+  const parts = Object.values(value);
+  return parts.length > 0 && parts.every((part) => part === null || typeof part !== "object")
+    ? Object.entries(value)
+        .map(([name, part]) => `${name}: ${safeString(part)}`)
+        .join(" · ")
+    : JSON.stringify(value);
+}
+
 function formatNumber(value: unknown): string {
   return typeof value === "number" ? numberFormatter.format(value) : safeString(value);
+}
+
+const amountFormats = new Map<string, Intl.NumberFormat>();
+
+/** An amount of money, which the server sends as a number or as decimal text. Without a currency it
+ *  has two decimals, so that amounts below each other line up. */
+export function formatAmount(value: unknown, locale?: string, currency?: string): string {
+  const amount = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  if (typeof amount !== "number" || Number.isNaN(amount)) return safeString(value);
+  const key = `${locale ?? ""}|${currency ?? ""}`;
+  let format = amountFormats.get(key);
+  if (!format) {
+    format = currency
+      ? new Intl.NumberFormat(locale, { style: "currency", currency })
+      : new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+    amountFormats.set(key, format);
+  }
+  return format.format(amount);
 }
 
 /** A `FieldKind -> formatter` map rather than a `switch` — adding a new `FieldKind` means adding
@@ -32,7 +61,7 @@ function formatNumber(value: unknown): string {
  *  give. */
 const FORMATTERS: Record<FieldKind, (value: unknown) => string> = {
   number: formatNumber,
-  money: formatNumber,
+  money: (value) => formatAmount(value),
   boolean: (value) => (value ? "Yes" : "No"),
   date: (value) =>
     typeof value === "string" ? dateFormatter.format(new Date(value)) : safeString(value),
@@ -40,10 +69,7 @@ const FORMATTERS: Record<FieldKind, (value: unknown) => string> = {
     typeof value === "string" ? dateTimeFormatter.format(new Date(value)) : safeString(value),
   // A multi-value field (widget multiselect/checkboxGroup/tags) holds an array of strings: show it
   // as a list, not as JSON.
-  json: (value) =>
-    Array.isArray(value) && value.every((v) => typeof v === "string")
-      ? value.join(", ")
-      : JSON.stringify(value),
+  json: (value) => (Array.isArray(value) ? value.map(readable).join(", ") || "—" : readable(value)),
   id: safeString,
   string: safeString,
   reference: safeString,

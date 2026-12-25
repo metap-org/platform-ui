@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
+  PageHeader,
   Badge,
   Input,
   Select,
@@ -213,12 +214,10 @@ function PoliciesAdminPageContent({ permissionGroups }: PoliciesAdminPageProps) 
   };
 
   return (
-    <div className="flex flex-col gap-3 py-2">
-      <h2 className="text-lg font-semibold tracking-tight text-foreground">
-        {t("admin.policies.title")}
-      </h2>
+    <div>
+      <PageHeader title={t("admin.policies.title")} />
       <Tabs value={view} onValueChange={(value) => update({ view: value })}>
-        <TabsList>
+        <TabsList variant="line">
           <TabsTrigger value="roles">{t("admin.policies.byRole")}</TabsTrigger>
           <TabsTrigger value="entity">{t("admin.policies.byEntity")}</TabsTrigger>
         </TabsList>

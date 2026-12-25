@@ -149,7 +149,7 @@ export function UserDetail({
       </div>
 
       <Tabs defaultValue="info">
-        <TabsList>
+        <TabsList variant="line">
           <TabsTrigger value="info">{t("admin.users.tabInfo")}</TabsTrigger>
           <TabsTrigger value="history">{t("admin.users.history")}</TabsTrigger>
         </TabsList>

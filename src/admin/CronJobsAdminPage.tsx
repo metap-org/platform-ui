@@ -133,10 +133,13 @@ function KeyValueListEditor({
   );
 }
 
-function runStatusVariant(status: string): "success" | "destructive" | "warning" | "secondary" {
-  if (status === "succeeded" || status === "success" || status === "completed") return "success";
-  if (status === "failed" || status === "error") return "destructive";
-  if (status === "running" || status === "pending" || status === "queued") return "warning";
+function runStatusVariant(
+  status: string,
+): "success-soft" | "destructive-soft" | "warning-soft" | "secondary" {
+  if (status === "succeeded" || status === "success" || status === "completed")
+    return "success-soft";
+  if (status === "failed" || status === "error") return "destructive-soft";
+  if (status === "running" || status === "pending" || status === "queued") return "warning-soft";
   return "secondary";
 }
 
@@ -395,7 +398,7 @@ function CronJobsAdminPageContent() {
               <SheetHeader>
                 <SheetTitle className="flex items-center gap-2">
                   {open.name}
-                  <Badge variant={open.enabled ? "success" : "secondary"}>
+                  <Badge variant={open.enabled ? "success-soft" : "secondary"}>
                     {open.enabled ? t("admin.cronJobs.on") : t("admin.cronJobs.paused")}
                   </Badge>
                 </SheetTitle>

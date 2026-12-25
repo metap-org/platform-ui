@@ -562,7 +562,7 @@ export function RolePermissionsEditor({
       <div className="overflow-x-auto rounded-md border border-border">
         <div className="min-w-[44rem] text-sm">
           <div
-            className={`${GRID} sticky top-0 z-10 border-b border-border bg-card px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground`}
+            className={`${GRID} sticky top-0 z-10 border-b border-border bg-card px-3 py-2 text-xs font-medium text-muted-foreground`}
           >
             <span>{t("admin.rolePermissions.entity")}</span>
             <span>{t("admin.rolePermissions.preset")}</span>
@@ -571,7 +571,7 @@ export function RolePermissionsEditor({
                 {t(`admin.rolePermissions.action_${a}`)}
               </span>
             ))}
-            <span>{t("admin.rolePermissions.action_transition")}</span>
+            <span className="text-center">{t("admin.rolePermissions.action_transition")}</span>
             <span />
           </div>
           {groups.length === 0 ? (

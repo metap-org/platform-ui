@@ -60,7 +60,7 @@ export function EntityAccessView({
         <div className="overflow-x-auto rounded-md border border-border">
           <table className="w-full min-w-[32rem] text-sm">
             <thead>
-              <tr className="border-b border-border text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <tr className="border-b border-border text-xs font-medium text-muted-foreground">
                 <th className="px-3 py-2 text-left">{t("admin.policies.matrix.role")}</th>
                 {BASE_ACTIONS.map((a) => (
                   <th key={a} className="px-3 py-2 text-center">

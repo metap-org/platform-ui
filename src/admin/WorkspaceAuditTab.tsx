@@ -101,9 +101,7 @@ export function WorkspaceAuditTab() {
     <div className="flex flex-col gap-3">
       {/* One toolbar: export and integrity on the heading line, filters in a single wrapping row. */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold tracking-tight text-foreground">
-          {t("workspace.tabAudit")}
-        </h2>
+        <h2 className="text-sm font-semibold text-foreground">{t("workspace.tabAudit")}</h2>
         <div className="flex flex-wrap gap-2">
           <Button
             size="sm"

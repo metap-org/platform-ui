@@ -431,7 +431,7 @@ function RoleDetail({
         ) : null}
       </div>
       <Tabs defaultValue="info">
-        <TabsList>
+        <TabsList variant="line">
           <TabsTrigger value="info">{t("admin.roles.tabInfo")}</TabsTrigger>
           <TabsTrigger value="permissions">
             {t("admin.roles.tabPermissions", { count: role.policyCount })}

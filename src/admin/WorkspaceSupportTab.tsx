@@ -89,7 +89,7 @@ export function WorkspaceSupportTab() {
           )}
           {past.length ? (
             <>
-              <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <h4 className="text-xs font-medium text-muted-foreground">
                 {t("workspace.supportHistory")}
               </h4>
               <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
@@ -119,7 +119,7 @@ function GrantRow({
   return (
     <li className="flex flex-col gap-2 p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={grant.active ? "success" : "secondary"}>
+        <Badge variant={grant.active ? "success-soft" : "secondary"}>
           {grant.active
             ? t("workspace.supportActive")
             : grant.revokedAt

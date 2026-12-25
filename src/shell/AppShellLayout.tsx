@@ -474,8 +474,11 @@ export function AppShellLayout({
               />
             </div>
           </header>
-          <main className="min-h-0 flex-1 overflow-auto p-3 md:p-4">
-            <ErrorBoundary>{children}</ErrorBoundary>
+          <main className="min-h-0 flex-1 overflow-auto p-4 md:p-6">
+            {/* One width for all pages, so that a title is where the last page had it. */}
+            <div className="mx-auto w-full max-w-[100rem]">
+              <ErrorBoundary>{children}</ErrorBoundary>
+            </div>
           </main>
         </div>
       </div>
