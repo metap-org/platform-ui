@@ -12,7 +12,7 @@ import {
   TableRow,
 } from "@metap/ui";
 import { useTranslation } from "react-i18next";
-import { relativeTime, formatDateTime } from "../lib/dates";
+import { formatDate, formatDateTime, relativeTime } from "../lib/dates";
 import { ApiErrorMessage } from "../api/ApiErrorMessage";
 import { useEntityLabels } from "../i18n/useEntityLabels";
 import { useTenantUsers } from "../auth/useTenantUsers";
@@ -177,6 +177,10 @@ export function AuditLog({
   );
   const feed = useAuditFeed(entityName, recordId, filters, true, pageSize);
   const events = useMemo(() => feed.data?.pages.flatMap((page) => page.data) ?? [], [feed.data]);
+  // A history that starts with the creation of its record misses nothing.
+  const archivedBefore = events.some((e) => e.action === "create" && e.recordId === recordId)
+    ? null
+    : feed.data?.pages.at(-1)?.page?.archivedBefore;
 
   // Object filter options: the record's own entity, every entity on the loaded rows, and the one
   // currently filtered on (so the filter always shows its own value; pick "all" to see others).
@@ -394,6 +398,11 @@ export function AuditLog({
             </Button>
           ) : null}
         </div>
+      ) : null}
+      {archivedBefore ? (
+        <p className="text-xs text-muted-foreground">
+          {t("detail.auditArchived", { date: formatDate(archivedBefore, locale) })}
+        </p>
       ) : null}
     </div>
   );

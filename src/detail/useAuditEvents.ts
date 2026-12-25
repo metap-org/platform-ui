@@ -89,7 +89,11 @@ export type AuditFeedFilters = {
   actorUserId?: string;
 };
 
-type AuditPageResponse = { data: AuditTrailEntryDto[]; page?: { nextCursor: string | null } };
+type AuditPageResponse = {
+  data: AuditTrailEntryDto[];
+  /** `archivedBefore` is set on the last page when entries up to then may only be in the archive. */
+  page?: { nextCursor: string | null; archivedBefore?: string | null };
+};
 
 /** One record's history as server-side pages (`?cursor=&limit=`), newest first, with the
  *  server's filters — what `AuditLog` renders. `fetchNextPage` loads the next page. */

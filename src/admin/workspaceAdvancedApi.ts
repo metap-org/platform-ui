@@ -234,6 +234,8 @@ export type AuditFilter = {
 export type AuditChainReport = {
   ok: boolean;
   checked: number;
+  /** Entries before those, which are in the archive and were not checked. */
+  archived?: number;
   brokenSeq: number;
   reason: string;
   headSeq: number;
@@ -264,7 +266,7 @@ export function useAuditEntries(filter: AuditFilter) {
       const params = auditParams(filter);
       params.set("limit", String(AUDIT_PAGE));
       if (pageParam) params.set("cursor", pageParam);
-      return apiFetch<{ entries: AuditEntry[]; nextCursor: string }>(
+      return apiFetch<{ entries: AuditEntry[]; nextCursor: string; archivedBefore?: string }>(
         `/admin/audit?${params.toString()}`,
       );
     },
