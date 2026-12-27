@@ -2,6 +2,23 @@
 
 Phiên bản theo [SemVer](https://semver.org/lang/vi/).
 
+## Chưa phát hành
+
+Cần metap 1.4.0 (`/admin/sso/connections*`).
+
+### Thêm
+
+- SSO nhiều kết nối: tab SSO của `WorkspaceAdminPage` là danh sách kết nối OIDC/SAML, mỗi kết nối có cấu hình, domain
+  (thêm, xác minh TXT, gỡ), nút kiểm tra và "Bắt buộc SSO" riêng. `SsoConnectionsPanel` dùng được ngoài trang workspace:
+  `scope` chỉ hiện và tạo kết nối của một bản ghi (trang mà admin của bản ghi đó mở, ví dụ một account).
+- `WorkspaceAdminPage` nhận `ssoScopes` (cùng dạng `RoleScope` với `roleScopes`): kết nối có thể thuộc một bản ghi.
+- `useSsoConnections`, `useSsoConnectionActions` và kiểu của chúng.
+
+### Đổi
+
+- Bỏ hai form một-kết-nối (OIDC và SAML) của tab SSO. `useSsoConfig`/`useSamlConfig` vẫn còn và vẫn đọc kết nối cũ
+  nhất của mỗi giao thức.
+
 ## [0.2.0] - 2026-12-25
 
 Bản đầu tiên có số phiên bản để nơi khác ghim. Cần `@metap/ui` 0.2.0. So với những gì đang dùng dưới tên 0.1.0:

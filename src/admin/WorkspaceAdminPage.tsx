@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { AdminOnly } from "../auth/AdminOnly";
 import { WorkspaceAuditTab } from "./WorkspaceAuditTab";
 import { WorkspaceCredentialsTab } from "./WorkspaceCredentialsTab";
+import type { RoleScope } from "./UserScopedRoles";
 import { WorkspaceSsoTab } from "./WorkspaceSsoTab";
 import { WorkspaceSupportTab } from "./WorkspaceSupportTab";
 import { WorkspaceSecurityTab } from "./WorkspaceSecurityTab";
@@ -14,17 +15,19 @@ import { WorkspaceOwnerTab } from "./WorkspaceOwnerTab";
  * The tenant admin's own workspace (roadmap 115): security settings (M3, M11), service accounts
  * with API keys (M5), credentials (database or secret manager), single sign-on (M7), support access (M10), the audit trail (M9) and the
  * owner (M8). Admin-only, like `UsersAdminPage`. The `tab` the page
- * opens on can be set by the caller (e.g. from the URL).
+ * opens on can be set by the caller (e.g. from the URL). `ssoScopes` are the kinds of scope a
+ * single sign-on connection may belong to (usually the product's `roleScopes`).
  */
 export type WorkspaceAdminTab =
   "security" | "serviceAccounts" | "credentials" | "sso" | "support" | "audit" | "owner";
 
 export function WorkspaceAdminPage({
   defaultTab = "security",
-}: { defaultTab?: WorkspaceAdminTab } = {}) {
+  ssoScopes,
+}: { defaultTab?: WorkspaceAdminTab; ssoScopes?: RoleScope[] } = {}) {
   return (
     <AdminOnly>
-      <WorkspaceAdminContent defaultTab={defaultTab} />
+      <WorkspaceAdminContent defaultTab={defaultTab} ssoScopes={ssoScopes} />
     </AdminOnly>
   );
 }
@@ -56,7 +59,13 @@ function tabFromUrl(): WorkspaceAdminTab | null {
 
 /** Sections as a side menu on wide screens (six don't fit side by side), a scrolling strip on
  *  narrow ones; the content takes the rest of the width. */
-function WorkspaceAdminContent({ defaultTab }: { defaultTab: WorkspaceAdminTab }) {
+function WorkspaceAdminContent({
+  defaultTab,
+  ssoScopes,
+}: {
+  defaultTab: WorkspaceAdminTab;
+  ssoScopes?: RoleScope[];
+}) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<WorkspaceAdminTab>(() => tabFromUrl() ?? defaultTab);
   return (
@@ -99,7 +108,7 @@ function WorkspaceAdminContent({ defaultTab }: { defaultTab: WorkspaceAdminTab }
           <WorkspaceCredentialsTab />
         </TabsContent>
         <TabsContent value="sso">
-          <WorkspaceSsoTab />
+          <WorkspaceSsoTab scopes={ssoScopes} />
         </TabsContent>
         <TabsContent value="support">
           <WorkspaceSupportTab />
