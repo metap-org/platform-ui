@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Alert, Button, buttonVariants, Input, Separator } from "@metap/ui";
 import { useTranslation } from "react-i18next";
 import { apiFetch, ApiError } from "../api/client";
 import { useNavigationAdapter } from "../navigation/NavigationContext";
 import { useAuth } from "./AuthContext";
+import { AuthPanel, PasswordInput } from "./AuthLayout";
 import { MfaCodeInput, MfaEnrollmentFlow, RecoveryCodesPanel } from "./MfaEnrollment";
 import {
   beginRequiredMfaSetup,
@@ -60,9 +61,11 @@ type LoginFormProps = {
    * (`GET /auth/oidc/{tenantId}/login`) — there is no tenant-picker UI in this package itself.
    */
   tenantId?: string;
+  /** What one signs in to, such as the address of the workspace. */
+  hint?: ReactNode;
 };
 
-export function LoginForm({ tenantId }: LoginFormProps = {}) {
+export function LoginForm({ tenantId, hint }: LoginFormProps = {}) {
   const { t } = useTranslation();
   const { markAuthenticated } = useAuth();
   const navAdapter = useNavigationAdapter();
@@ -116,6 +119,10 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
   }
 
   async function handleSsoClick() {
+    if (!email.includes("@")) {
+      setError(t("login.ssoNeedsEmail"));
+      return;
+    }
     setError(null);
     setSubmitting(true);
     const url = await lookUpSso();
@@ -246,7 +253,8 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
       .catch(() => setOidcEnabled(false));
   }, [tenantId]);
 
-  async function handleSubmit() {
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
     setError(null);
     setSubmitting(true);
     try {
@@ -294,26 +302,20 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
     const { mfaToken } = secondStep;
     if (setupCodes) {
       return (
-        <div className="mx-auto max-w-sm py-8">
+        <AuthPanel title={t("login.mfaSetupTitle")}>
           <RecoveryCodesPanel
             codes={setupCodes}
             onDone={() => void finishSignIn()}
             doneLabel={t("login.continue")}
           />
-        </div>
+        </AuthPanel>
       );
     }
     // A security key is offered next to the authenticator app where the browser can use one.
     const choosing = setupChoice === null && isWebAuthnSupported();
     return (
-      <div className="mx-auto max-w-sm py-8">
-        <h2 className="mb-1 text-xl font-semibold text-foreground">{t("login.mfaSetupTitle")}</h2>
-        <p className="mb-4 text-sm text-muted-foreground">{t("login.mfaSetupHint")}</p>
-        {error ? (
-          <Alert variant="destructive" className="mb-4">
-            {error}
-          </Alert>
-        ) : null}
+      <AuthPanel title={t("login.mfaSetupTitle")} hint={t("login.mfaSetupHint")}>
+        {error ? <Alert variant="destructive">{error}</Alert> : null}
         {choosing ? (
           <div className="flex flex-col gap-3">
             <Button onClick={() => setSetupChoice("app")}>{t("login.setupWithApp")}</Button>
@@ -349,7 +351,7 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
             doneLabel={t("login.continue")}
           />
         )}
-      </div>
+      </AuthPanel>
     );
   }
 
@@ -357,67 +359,61 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
     const hasTotp = secondStep.methods.includes("totp");
     const hasKey = secondStep.methods.includes("webauthn") && isWebAuthnSupported();
     return (
-      <div className="mx-auto max-w-xs py-8">
-        <h2 className="mb-1 text-xl font-semibold text-foreground">{t("login.mfaTitle")}</h2>
-        <p className="mb-4 text-sm text-muted-foreground">
-          {hasKey
+      <AuthPanel
+        title={t("login.mfaTitle")}
+        hint={
+          hasKey
             ? t("login.mfaKeyHint")
             : useRecovery
               ? t("login.mfaRecoveryHint")
-              : t("login.mfaHint")}
-        </p>
-        {error ? (
-          <Alert variant="destructive" className="mb-4">
-            {error}
-          </Alert>
-        ) : null}
-        <div className="flex flex-col gap-4">
-          {hasKey ? (
-            <>
-              <Button onClick={() => void handleSecurityKey()} loading={submitting}>
-                {t("login.useSecurityKey")}
-              </Button>
-              <p className="text-center text-xs text-muted-foreground">{t("login.orUseCode")}</p>
-            </>
-          ) : null}
-          <MfaCodeInput
-            key={useRecovery ? "recovery" : "totp"}
-            autoFocus
-            label={useRecovery ? t("security.recoveryCodeLabel") : t("security.codeLabel")}
-            value={code}
-            onChange={setCode}
-            onSubmit={() => void handleCode()}
-          />
-          <Button onClick={() => void handleCode()} disabled={!code.trim()} loading={submitting}>
-            {t("login.verify")}
-          </Button>
-          {hasTotp ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="self-center text-primary"
-              onClick={() => {
-                setUseRecovery((v) => !v);
-                setCode("");
-                setError(null);
-              }}
-            >
-              {useRecovery ? t("login.useAuthenticator") : t("login.useRecoveryCode")}
+              : t("login.mfaHint")
+        }
+      >
+        {error ? <Alert variant="destructive">{error}</Alert> : null}
+        {hasKey ? (
+          <>
+            <Button onClick={() => void handleSecurityKey()} loading={submitting}>
+              {t("login.useSecurityKey")}
             </Button>
-          ) : null}
-          <Button variant="ghost" onClick={() => backToCredentials()}>
-            {t("login.back")}
+            <p className="text-center text-xs text-muted-foreground">{t("login.orUseCode")}</p>
+          </>
+        ) : null}
+        <MfaCodeInput
+          key={useRecovery ? "recovery" : "totp"}
+          autoFocus
+          label={useRecovery ? t("security.recoveryCodeLabel") : t("security.codeLabel")}
+          value={code}
+          onChange={setCode}
+          onSubmit={() => void handleCode()}
+        />
+        <Button onClick={() => void handleCode()} disabled={!code.trim()} loading={submitting}>
+          {t("login.verify")}
+        </Button>
+        {hasTotp ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="self-center text-primary"
+            onClick={() => {
+              setUseRecovery((v) => !v);
+              setCode("");
+              setError(null);
+            }}
+          >
+            {useRecovery ? t("login.useAuthenticator") : t("login.useRecoveryCode")}
           </Button>
-        </div>
-      </div>
+        ) : null}
+        <Button variant="ghost" onClick={() => backToCredentials()}>
+          {t("login.back")}
+        </Button>
+      </AuthPanel>
     );
   }
 
   return (
-    <div className="mx-auto max-w-xs py-8">
-      <h2 className="mb-4 text-xl font-semibold text-foreground">{t("login.title")}</h2>
+    <AuthPanel title={t("login.title")} hint={hint}>
       {error ? (
-        <Alert variant="destructive" className="mb-4">
+        <Alert variant="destructive">
           {error}
           {ssoStartUrl ? (
             <div className="mt-2">
@@ -428,67 +424,60 @@ export function LoginForm({ tenantId }: LoginFormProps = {}) {
           ) : null}
         </Alert>
       ) : null}
-      <div className="flex flex-col gap-4">
+      <form onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-4">
         <Input
           label={t("login.email")}
           type="email"
+          name="email"
+          required
           autoComplete="username webauthn"
           value={email}
           onChange={(event) => {
             setEmail(event.currentTarget.value);
             setSsoStartUrl(null);
           }}
-          onKeyDown={(event) => event.key === "Enter" && void handleSubmit()}
         />
-        <Input
+        <PasswordInput
           label={t("login.password")}
-          type="password"
+          name="password"
+          required
+          autoComplete="current-password"
           value={password}
           onChange={(event) => setPassword(event.currentTarget.value)}
-          onKeyDown={(event) => event.key === "Enter" && void handleSubmit()}
         />
-        <Button
-          onClick={() => void handleSubmit()}
-          disabled={email.trim().length === 0 || password.length === 0}
-          loading={submitting}
-        >
+        <Button type="submit" loading={submitting}>
           {t("login.submit")}
         </Button>
-        {isWebAuthnSupported() ? (
-          <Button variant="outline" onClick={() => void handlePasskey()} disabled={submitting}>
-            {t("login.passkeyButton")}
-          </Button>
-        ) : null}
         <navAdapter.Link
           to="/forgot-password"
-          className="self-center text-sm text-primary hover:underline"
+          className="self-start text-sm text-primary hover:underline"
         >
           {t("account.forgotLink")}
         </navAdapter.Link>
-        <div className="flex items-center gap-3">
-          <Separator className="flex-1" />
-          <span className="text-xs text-muted-foreground">{t("login.orDivider")}</span>
-          <Separator className="flex-1" />
-        </div>
-        {oidcEnabled && tenantId ? (
-          <a
-            href={`/auth/oidc/${encodeURIComponent(tenantId)}/login`}
-            className={buttonVariants({ variant: "outline" })}
-          >
-            {t("login.ssoButton")}
-          </a>
-        ) : (
-          // Single sign-on found from the email's domain (roadmap 115 M7): no tenant needed up front.
-          <Button
-            variant="outline"
-            disabled={!email.includes("@")}
-            loading={submitting && password.length === 0}
-            onClick={() => void handleSsoClick()}
-          >
-            {t("login.ssoWithEmail")}
-          </Button>
-        )}
+      </form>
+      <div className="flex items-center gap-3">
+        <Separator className="flex-1" />
+        <span className="text-xs text-muted-foreground">{t("login.orDivider")}</span>
+        <Separator className="flex-1" />
       </div>
-    </div>
+      {isWebAuthnSupported() ? (
+        <Button variant="outline" onClick={() => void handlePasskey()} disabled={submitting}>
+          {t("login.passkeyButton")}
+        </Button>
+      ) : null}
+      {oidcEnabled && tenantId ? (
+        <a
+          href={`/auth/oidc/${encodeURIComponent(tenantId)}/login`}
+          className={buttonVariants({ variant: "outline" })}
+        >
+          {t("login.ssoButton")}
+        </a>
+      ) : (
+        // Single sign-on found from the email's domain (roadmap 115 M7): no tenant needed up front.
+        <Button variant="outline" disabled={submitting} onClick={() => void handleSsoClick()}>
+          {t("login.ssoWithEmail")}
+        </Button>
+      )}
+    </AuthPanel>
   );
 }
