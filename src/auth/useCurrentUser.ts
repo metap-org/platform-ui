@@ -10,6 +10,9 @@ export type CurrentUser = {
    * `undefined`; `useCurrentUserEmail` normalizes both to `null`. */
   email?: string | null;
   roles: string[];
+  /** Roles held only inside a scope. `roles` above stay the workspace-wide ones. A backend up to
+   *  metap 1.4.0 omits it, which says nothing about the caller. */
+  scopedRoles?: { role: string; scopeType: string; scopeId: string }[];
 };
 
 /** How long the caller's own record counts as fresh. React Query refetches a stale query every time
