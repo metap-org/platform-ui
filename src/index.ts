@@ -35,6 +35,8 @@ export * from "./admin/CredentialPicker";
 export * from "./admin/WorkspaceAdminPage";
 export * from "./admin/workspaceAdminApi";
 export * from "./admin/workspaceAdvancedApi";
+export * from "./admin/ssoConnectionsApi";
+export * from "./admin/SsoConnectionsPanel";
 export * from "./auth/useCurrentUser";
 export * from "./auth/useEntityAccess";
 export * from "./auth/useTenantUsers";

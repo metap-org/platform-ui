@@ -405,6 +405,49 @@ const en = {
     ssoRemoveConfirm:
       "Members sign in with their passwords again. Members created by SSO may have none yet: they can use “Forgot password”.",
     ssoRemoved: "Single sign-on removed.",
+    ssoConnTitle: "Connections",
+    ssoConnDescription:
+      "Each identity provider is a connection with its own domains. A sign-in goes to the connection that verified the address's domain.",
+    ssoConnAdd: "Add a connection",
+    ssoConnEmpty: "No connections yet",
+    ssoConnEmptyHint:
+      "Add one for each identity provider your members use (Okta, Entra ID, Google…).",
+    ssoConnName: "Name",
+    ssoConnProtocol: "Protocol",
+    ssoConnScope: "Belongs to",
+    ssoConnScopeHint:
+      "A connection of one record is run by that record's admins, and the roles it gives are held in that record only.",
+    ssoConnWholeWorkspace: "Whole workspace",
+    ssoConnStatus: "Status",
+    ssoConnDomainsPending_one: "{{count}} not verified",
+    ssoConnDomainsPending_other: "{{count}} not verified",
+    ssoConnBack: "All connections",
+    ssoConnNew: "New connection",
+    ssoConnFixed: "Fixed once the connection exists.",
+    ssoConnTest: "Test",
+    ssoConnTestOk: "The provider answered as expected.",
+    ssoConnRemove: "Remove connection",
+    ssoConnRemoveConfirm:
+      "People of its domains sign in with their passwords again, and their links to this provider are removed. Members created by SSO may have no password yet: they can use “Forgot password”.",
+    ssoConnCreated: "Connection created. Add its domains below.",
+    ssoConnLimit: "There are already as many connections here as allowed.",
+    ssoConnIncomplete: "Name the connection and give the provider's settings to save",
+    ssoConnEnforcedHint:
+      "Password and passkey sign-in are refused for addresses in this connection's verified domains. You, the owner, keep your password.",
+    ssoConnDomainsHint:
+      "Only a verified domain sends sign-ins here, lets an address match or create a member, and is covered by “Require SSO”.",
+    ssoConnDomainsAfter: "Domains are added once the connection is saved.",
+    ssoConnDomainAdd: "Add a domain",
+    ssoConnDomainAddButton: "Add",
+    ssoConnDomainRemove: "Remove",
+    ssoConnDomainRemoveConfirm:
+      "Sign-ins from {{domain}} no longer come to this connection, and its proof is given up.",
+    ssoConnDomainTaken: "Another connection of this workspace already has {{domain}}.",
+    ssoConnNameIdFormat: "NameID format",
+    ssoConnNameIdEmail: "Email address",
+    ssoConnNameIdPersistent: "Persistent identifier",
+    ssoConnEmailAttributeRequired:
+      "Required with a persistent NameID: the attribute that carries the address.",
     supportTitle: "Support access",
     supportDescription:
       "Let the platform's support staff into this workspace for a while, as a role you choose. Everything they do is in the audit log under a support account.",
@@ -1440,6 +1483,49 @@ const vi = {
     ssoRemoveConfirm:
       "Thành viên sẽ đăng nhập lại bằng mật khẩu. Người được SSO tạo có thể chưa có mật khẩu: họ dùng “Quên mật khẩu”.",
     ssoRemoved: "Đã gỡ SSO.",
+    ssoConnTitle: "Kết nối",
+    ssoConnDescription:
+      "Mỗi nhà cung cấp định danh là một kết nối có domain riêng. Lượt đăng nhập đi tới kết nối đã xác minh domain của địa chỉ email.",
+    ssoConnAdd: "Thêm kết nối",
+    ssoConnEmpty: "Chưa có kết nối nào",
+    ssoConnEmptyHint:
+      "Thêm một kết nối cho mỗi nhà cung cấp định danh thành viên dùng (Okta, Entra ID, Google…).",
+    ssoConnName: "Tên",
+    ssoConnProtocol: "Giao thức",
+    ssoConnScope: "Thuộc về",
+    ssoConnScopeHint:
+      "Kết nối của một bản ghi do admin của bản ghi đó quản lý, và vai trò nó cấp chỉ có hiệu lực trong bản ghi đó.",
+    ssoConnWholeWorkspace: "Toàn workspace",
+    ssoConnStatus: "Trạng thái",
+    ssoConnDomainsPending_one: "{{count}} chưa xác minh",
+    ssoConnDomainsPending_other: "{{count}} chưa xác minh",
+    ssoConnBack: "Tất cả kết nối",
+    ssoConnNew: "Kết nối mới",
+    ssoConnFixed: "Không đổi được sau khi đã tạo kết nối.",
+    ssoConnTest: "Kiểm tra",
+    ssoConnTestOk: "Nhà cung cấp trả lời đúng như mong đợi.",
+    ssoConnRemove: "Gỡ kết nối",
+    ssoConnRemoveConfirm:
+      "Người thuộc các domain của nó sẽ đăng nhập lại bằng mật khẩu, và liên kết của họ với nhà cung cấp này bị xoá. Thành viên do SSO tạo có thể chưa có mật khẩu: họ dùng “Quên mật khẩu”.",
+    ssoConnCreated: "Đã tạo kết nối. Thêm domain ở bên dưới.",
+    ssoConnLimit: "Ở đây đã có số kết nối tối đa được phép.",
+    ssoConnIncomplete: "Đặt tên kết nối và nhập cấu hình nhà cung cấp để lưu",
+    ssoConnEnforcedHint:
+      "Từ chối đăng nhập bằng mật khẩu và passkey với địa chỉ thuộc các domain đã xác minh của kết nối này. Bạn, chủ sở hữu, vẫn giữ mật khẩu.",
+    ssoConnDomainsHint:
+      "Chỉ domain đã xác minh mới đưa lượt đăng nhập tới đây, cho địa chỉ khớp hoặc tạo thành viên, và chịu “Bắt buộc SSO”.",
+    ssoConnDomainsAfter: "Thêm domain sau khi lưu kết nối.",
+    ssoConnDomainAdd: "Thêm domain",
+    ssoConnDomainAddButton: "Thêm",
+    ssoConnDomainRemove: "Gỡ",
+    ssoConnDomainRemoveConfirm:
+      "Lượt đăng nhập từ {{domain}} sẽ không tới kết nối này nữa, và bằng chứng sở hữu bị bỏ.",
+    ssoConnDomainTaken: "Một kết nối khác của workspace đã có {{domain}}.",
+    ssoConnNameIdFormat: "Định dạng NameID",
+    ssoConnNameIdEmail: "Địa chỉ email",
+    ssoConnNameIdPersistent: "Định danh cố định (persistent)",
+    ssoConnEmailAttributeRequired:
+      "Bắt buộc khi NameID là persistent: thuộc tính chứa địa chỉ email.",
     supportTitle: "Truy cập hỗ trợ",
     supportDescription:
       "Cho đội hỗ trợ của nền tảng vào workspace này trong một thời gian, với vai trò bạn chọn. Mọi thao tác của họ ghi vào nhật ký dưới một tài khoản hỗ trợ.",

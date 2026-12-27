@@ -51,7 +51,7 @@ dùng ở portal WAAP:
 - `auth/AccountSecurityPage.tsx`: bật/tắt MFA (QR, mã khôi phục), khoá bảo mật và passkey (`SecurityKeysSection.tsx`), phiên đăng nhập của chính mình (kèm phương thức đăng nhập).
   Shell trỏ tới qua `AppShellLayout`'s `accountSecurityPath` (mặc định `/account/security`).
 - `admin/WorkspaceAdminPage.tsx` (chỉ admin), menu tab dọc: Bảo mật (`auth.*` của tenant),
-  Tài khoản dịch vụ + API key, SSO (OIDC), Truy cập hỗ trợ, Nhật ký (lọc, xuất CSV/JSON, kiểm tra
+  Tài khoản dịch vụ + API key, SSO (danh sách kết nối OIDC/SAML, `ssoScopes`), Truy cập hỗ trợ, Nhật ký (lọc, xuất CSV/JSON, kiểm tra
   chuỗi hash), Chủ sở hữu.
 - `admin/UsersAdminPage.tsx`: panel chi tiết dựng lại (đầu panel, tab Thông tin / Lịch sử, hàng
   setting); vai trò và tên chỉ lưu khi bấm Lưu; tài khoản của chính mình chỉ trỏ sang trang bảo mật.
