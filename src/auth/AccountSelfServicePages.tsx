@@ -1,10 +1,11 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { Alert, Button, Input, Spinner } from "@metap/ui";
 import { useTranslation } from "react-i18next";
 import { formatDateTime } from "../lib/dates";
 import { ApiError } from "../api/client";
 import { useNavigationAdapter } from "../navigation/NavigationContext";
 import { useAuth } from "./AuthContext";
+import { AuthPanel, PasswordInput } from "./AuthLayout";
 import {
   acceptInvitation,
   cancelWorkspaceDeletion,
@@ -50,15 +51,6 @@ function useUrlToken() {
   return token;
 }
 
-function Card({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="mx-auto max-w-sm py-8">
-      <h2 className="mb-4 text-xl font-semibold text-foreground">{title}</h2>
-      <div className="flex flex-col gap-4">{children}</div>
-    </div>
-  );
-}
-
 function BackToLogin() {
   const { t } = useTranslation();
   const nav = useNavigationAdapter();
@@ -99,10 +91,10 @@ export function AcceptInvitePage() {
 
   if (loadError) {
     return (
-      <Card title={t("account.acceptTitle")}>
+      <AuthPanel title={t("account.acceptFailedTitle")}>
         <Alert variant="destructive">{loadError}</Alert>
         <BackToLogin />
-      </Card>
+      </AuthPanel>
     );
   }
   if (!info) return <Spinner />;
@@ -130,23 +122,28 @@ export function AcceptInvitePage() {
   }
 
   return (
-    <Card title={t("account.acceptTitle")}>
-      <p className="text-sm text-muted-foreground">
-        {t("account.acceptIntro", { tenant, email: info.email })}
-      </p>
+    <AuthPanel
+      title={t("account.acceptTitle", { tenant })}
+      hint={t("account.acceptIntro", { tenant, email: info.email })}
+    >
       {error ? <Alert variant="destructive">{error}</Alert> : null}
       {info.passwordMode === "provider" ? (
         <Alert>{t("account.error_invitation_needs_sign_in")}</Alert>
       ) : (
-        <>
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleAccept();
+          }}
+        >
           <Input
             label={t("admin.users.displayName")}
             value={displayName}
             onChange={(event) => setDisplayName(event.currentTarget.value)}
           />
-          <Input
+          <PasswordInput
             label={setsPassword ? t("account.newPassword") : t("account.currentPassword")}
-            type="password"
             autoComplete={setsPassword ? "new-password" : "current-password"}
             helperText={
               setsPassword
@@ -160,9 +157,8 @@ export function AcceptInvitePage() {
             onChange={(event) => setPassword(event.currentTarget.value)}
           />
           {setsPassword ? (
-            <Input
+            <PasswordInput
               label={t("account.confirmPassword")}
-              type="password"
               autoComplete="new-password"
               error={mismatch ? t("account.passwordMismatch") : undefined}
               value={confirm}
@@ -172,16 +168,16 @@ export function AcceptInvitePage() {
           <Button
             loading={submitting}
             disabled={password.length === 0 || tooShort || (setsPassword && confirm !== password)}
-            onClick={() => void handleAccept()}
+            type="submit"
           >
             {t("account.acceptSubmit", { tenant })}
           </Button>
           <p className="text-xs text-muted-foreground">
             {t("account.expiresAt", { when: formatDateTime(info.expiresAt) })}
           </p>
-        </>
+        </form>
       )}
-    </Card>
+    </AuthPanel>
   );
 }
 
@@ -207,12 +203,17 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <Card title={t("account.forgotTitle")}>
+    <AuthPanel title={t("account.forgotTitle")} hint={sent ? undefined : t("account.forgotIntro")}>
       {sent ? (
         <Alert>{t("account.forgotSent", { email: email.trim() })}</Alert>
       ) : (
-        <>
-          <p className="text-sm text-muted-foreground">{t("account.forgotIntro")}</p>
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleSubmit();
+          }}
+        >
           {error ? <Alert variant="destructive">{error}</Alert> : null}
           <Input
             label={t("login.email")}
@@ -220,15 +221,14 @@ export function ForgotPasswordPage() {
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.currentTarget.value)}
-            onKeyDown={(event) => event.key === "Enter" && email.trim() && void handleSubmit()}
           />
-          <Button loading={submitting} disabled={!email.trim()} onClick={() => void handleSubmit()}>
+          <Button type="submit" loading={submitting} disabled={!email.trim()}>
             {t("account.forgotSubmit")}
           </Button>
-        </>
+        </form>
       )}
       <BackToLogin />
-    </Card>
+    </AuthPanel>
   );
 }
 
@@ -259,25 +259,29 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <Card title={t("account.resetTitle")}>
+    <AuthPanel title={t("account.resetTitle")}>
       {done ? (
         <Alert>{t("account.resetDone")}</Alert>
       ) : (
         <>
           {error ? <Alert variant="destructive">{error}</Alert> : null}
           {token ? (
-            <>
-              <Input
+            <form
+              className="flex flex-col gap-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void handleSubmit();
+              }}
+            >
+              <PasswordInput
                 label={t("account.newPassword")}
-                type="password"
                 autoComplete="new-password"
                 helperText={t("account.resetPolicyHint")}
                 value={password}
                 onChange={(event) => setPassword(event.currentTarget.value)}
               />
-              <Input
+              <PasswordInput
                 label={t("account.confirmPassword")}
-                type="password"
                 autoComplete="new-password"
                 error={mismatch ? t("account.passwordMismatch") : undefined}
                 value={confirm}
@@ -286,16 +290,16 @@ export function ResetPasswordPage() {
               <Button
                 loading={submitting}
                 disabled={password.length === 0 || confirm !== password}
-                onClick={() => void handleSubmit()}
+                type="submit"
               >
                 {t("account.resetSubmit")}
               </Button>
-            </>
+            </form>
           ) : null}
         </>
       )}
       <BackToLogin />
-    </Card>
+    </AuthPanel>
   );
 }
 
@@ -324,7 +328,7 @@ export function CancelDeletionPage() {
   }
 
   return (
-    <Card title={t("account.cancelDeletionTitle")}>
+    <AuthPanel title={t("account.cancelDeletionTitle")}>
       {error ? <Alert variant="destructive">{error}</Alert> : null}
       {done ? (
         <Alert>{t("account.cancelDeletionDone")}</Alert>
@@ -337,6 +341,6 @@ export function CancelDeletionPage() {
         </>
       ) : null}
       <BackToLogin />
-    </Card>
+    </AuthPanel>
   );
 }

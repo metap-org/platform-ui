@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Alert, buttonVariants } from "@metap/ui";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "./AuthContext";
+import { AuthPanel } from "./AuthLayout";
 import { useNavigationAdapter } from "../navigation/NavigationContext";
 
 /**
@@ -38,12 +39,12 @@ export function OidcCallbackPage() {
 
   if (status === "anonymous") {
     return (
-      <div className="mx-auto flex max-w-sm flex-col gap-4 py-8">
+      <AuthPanel title={t("login.title")}>
         <Alert variant="destructive">{t("common.signInFailed")}</Alert>
         <a href={navAdapter.toLogin()} className={buttonVariants({ variant: "outline" })}>
           {t("common.backToLogin")}
         </a>
-      </div>
+      </AuthPanel>
     );
   }
 

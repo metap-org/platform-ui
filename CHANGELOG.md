@@ -21,6 +21,22 @@ Cần metap 1.4.0 (`/admin/sso/connections*`).
 - Bỏ hai form một-kết-nối (OIDC và SAML) của tab SSO. `useSsoConfig`/`useSamlConfig` vẫn còn và vẫn đọc kết nối cũ
   nhất của mỗi giao thức.
 
+## Chưa phát hành
+
+Cần `@metap/ui` có bản sửa nút trong `endAdornment`.
+
+### Thêm
+
+- `AuthLayout`, `AuthPanel`: khung chung cho mọi trang trước khi đăng nhập, có chỗ cho logo, phần giới thiệu và các lối ra. `PasswordInput`: ô mật khẩu xem được chữ đang gõ.
+- `LoginForm` nhận `hint`, chẳng hạn địa chỉ của workspace.
+
+### Đổi
+
+- `LoginForm`, các trang quên mật khẩu, đặt lại mật khẩu, nhận lời mời và mở lại workspace dùng chung một bề rộng và cỡ tiêu đề, và tự có lề trên điện thoại. App đang dùng sẽ thấy khác đi; tiêu đề giờ là `h1`.
+- Nút "Đăng nhập" và "Tiếp tục bằng SSO" luôn bấm được, thiếu gì thì nói ra. Trước đây nút chỉ xám đi.
+- Các form là `<form>` thật, nên trình quản lý mật khẩu nhận ra và phím Enter gửi được ở mọi ô.
+- Trang nhận lời mời nói "Tham gia <tên workspace>" thay cho "Tham gia tenant".
+
 ## [0.2.0] - 2026-12-25
 
 Bản đầu tiên có số phiên bản để nơi khác ghim. Cần `@metap/ui` 0.2.0. So với những gì đang dùng dưới tên 0.1.0:
