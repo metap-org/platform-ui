@@ -29,6 +29,8 @@ Cần `@metap/ui` có bản sửa nút trong `endAdornment`.
 
 - `AuthLayout`, `AuthPanel`: khung chung cho mọi trang trước khi đăng nhập, có chỗ cho logo, phần giới thiệu và các lối ra. `PasswordInput`: ô mật khẩu xem được chữ đang gõ.
 - `LoginForm` nhận `hint`, chẳng hạn địa chỉ của workspace.
+- `useFieldErrors`: lỗi của ô nhập hiện dưới ô, bằng ngôn ngữ của trang, thay cho bong bóng của trình duyệt. `mayFocusFirst`: có nên đặt sẵn con trỏ vào ô đầu không (không, trên điện thoại).
+- `AuthPanel` đặt tên thẻ trình duyệt theo tiêu đề của trang.
 
 ### Đổi
 
@@ -36,6 +38,13 @@ Cần `@metap/ui` có bản sửa nút trong `endAdornment`.
 - Nút "Đăng nhập" và "Tiếp tục bằng SSO" luôn bấm được, thiếu gì thì nói ra. Trước đây nút chỉ xám đi.
 - Các form là `<form>` thật, nên trình quản lý mật khẩu nhận ra và phím Enter gửi được ở mọi ô.
 - Trang nhận lời mời nói "Tham gia <tên workspace>" thay cho "Tham gia tenant".
+- Quên mật khẩu: gửi xong thì có nút sửa email hoặc gửi lại. Đặt lại mật khẩu: xong thì có nút đăng nhập, link hết hạn thì có nút xin link mới.
+
+### Sửa
+
+- Không bắt đầu được việc thiết lập xác minh hai bước thì có nút quay lại. Trước đây trang chỉ còn dòng lỗi.
+- Ô mã khôi phục mở bàn phím chữ trên điện thoại. Mã có chữ cái, mà trước đây ô mở bàn phím số.
+- Bị giới hạn số lần thử thì báo bằng ngôn ngữ của trang.
 
 ## [0.2.0] - 2026-12-25
 

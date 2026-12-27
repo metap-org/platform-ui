@@ -5,6 +5,7 @@ import { apiFetch, ApiError } from "../api/client";
 import { useNavigationAdapter } from "../navigation/NavigationContext";
 import { useAuth } from "./AuthContext";
 import { AuthPanel, PasswordInput } from "./AuthLayout";
+import { mayFocusFirst, useFieldErrors } from "./formHelpers";
 import { MfaCodeInput, MfaEnrollmentFlow, RecoveryCodesPanel } from "./MfaEnrollment";
 import {
   beginRequiredMfaSetup,
@@ -50,6 +51,7 @@ const LOGIN_ERROR_KEYS: Record<string, string> = {
   account_disabled: "login.accountDisabled",
   no_tenant_access: "login.noTenantAccess",
   sso_required: "login.ssoRequired",
+  too_many_requests: "login.tooManyRequests",
 };
 
 type LoginFormProps = {
@@ -69,6 +71,9 @@ export function LoginForm({ tenantId, hint }: LoginFormProps = {}) {
   const { t } = useTranslation();
   const { markAuthenticated } = useAuth();
   const navAdapter = useNavigationAdapter();
+  const { errors, formProps } = useFieldErrors();
+  const emailField = useRef<HTMLInputElement>(null);
+  const passwordField = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -121,6 +126,7 @@ export function LoginForm({ tenantId, hint }: LoginFormProps = {}) {
   async function handleSsoClick() {
     if (!email.includes("@")) {
       setError(t("login.ssoNeedsEmail"));
+      emailField.current?.focus();
       return;
     }
     setError(null);
@@ -288,6 +294,10 @@ export function LoginForm({ tenantId, hint }: LoginFormProps = {}) {
         void lookUpSso();
       }
       const key = err instanceof ApiError ? LOGIN_ERROR_KEYS[err.code] : undefined;
+      // The password is what is wrong most often: the next try starts with it.
+      if (err instanceof ApiError && err.code === "invalid_credentials") {
+        passwordField.current?.select();
+      }
       if (key) {
         setError(t(key));
       } else {
@@ -381,6 +391,7 @@ export function LoginForm({ tenantId, hint }: LoginFormProps = {}) {
         <MfaCodeInput
           key={useRecovery ? "recovery" : "totp"}
           autoFocus
+          recovery={useRecovery}
           label={useRecovery ? t("security.recoveryCodeLabel") : t("security.codeLabel")}
           value={code}
           onChange={setCode}
@@ -424,12 +435,19 @@ export function LoginForm({ tenantId, hint }: LoginFormProps = {}) {
           ) : null}
         </Alert>
       ) : null}
-      <form onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-4">
+      <form
+        {...formProps}
+        onSubmit={(event) => void handleSubmit(event)}
+        className="flex flex-col gap-4"
+      >
         <Input
           label={t("login.email")}
           type="email"
           name="email"
+          ref={emailField}
           required
+          autoFocus={mayFocusFirst()}
+          error={errors.email}
           autoComplete="username webauthn"
           value={email}
           onChange={(event) => {
@@ -440,7 +458,9 @@ export function LoginForm({ tenantId, hint }: LoginFormProps = {}) {
         <PasswordInput
           label={t("login.password")}
           name="password"
+          ref={passwordField}
           required
+          error={errors.password}
           autoComplete="current-password"
           value={password}
           onChange={(event) => setPassword(event.currentTarget.value)}

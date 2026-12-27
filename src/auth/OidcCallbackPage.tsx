@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Alert, buttonVariants } from "@metap/ui";
+import { Alert, buttonVariants, Spinner } from "@metap/ui";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "./AuthContext";
 import { AuthPanel } from "./AuthLayout";
@@ -49,8 +49,8 @@ export function OidcCallbackPage() {
   }
 
   return (
-    <div className="flex min-h-[60vh] items-center justify-center">
-      <p className="text-sm text-foreground">{t("common.signingIn")}</p>
-    </div>
+    <AuthPanel title={t("common.signingIn")}>
+      <Spinner />
+    </AuthPanel>
   );
 }

@@ -1,5 +1,5 @@
-import { IconButton, Input, type InputProps } from "@metap/ui";
-import { useState, type ReactNode } from "react";
+import { IconButton, Input } from "@metap/ui";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { LocaleSwitcher } from "../i18n/LocaleSwitcher";
 
@@ -52,6 +52,14 @@ export function AuthPanel({
   hint?: ReactNode;
   children: ReactNode;
 }) {
+  // The tab says which page it is, in front of the name of the product.
+  useEffect(() => {
+    const product = document.title;
+    document.title = `${title} · ${product}`;
+    return () => {
+      document.title = product;
+    };
+  }, [title]);
   return (
     <div className="mx-auto w-full max-w-[26rem] px-4 py-8">
       <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
@@ -62,7 +70,7 @@ export function AuthPanel({
 }
 
 /** A password that one can look at while typing it. */
-export function PasswordInput(props: Omit<InputProps, "type" | "endAdornment">) {
+export function PasswordInput(props: Omit<ComponentProps<typeof Input>, "type" | "endAdornment">) {
   const { t } = useTranslation();
   const [shown, setShown] = useState(false);
   return (
