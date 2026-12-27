@@ -3,26 +3,31 @@ import { Alert, Button, Checkbox, Input, QrCode, Spinner, toast } from "@metap/u
 import { useTranslation } from "react-i18next";
 import { describeMfaError, type MfaEnrollment } from "./securityApi";
 
-/** A one-time code field: digits for an authenticator, or a recovery code when `allowRecovery`. */
+/** A one-time code field: the digits of an authenticator, or a recovery code. */
 export function MfaCodeInput({
   value,
   onChange,
   onSubmit,
   label,
   autoFocus,
+  recovery = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   onSubmit?: () => void;
   label?: string;
   autoFocus?: boolean;
+  /** A recovery code, which has letters. */
+  recovery?: boolean;
 }) {
   const { t } = useTranslation();
   return (
     <Input
       label={label ?? t("security.codeLabel")}
-      inputMode="numeric"
-      autoComplete="one-time-code"
+      inputMode={recovery ? "text" : "numeric"}
+      autoComplete={recovery ? "off" : "one-time-code"}
+      autoCapitalize="none"
+      spellCheck={false}
       autoFocus={autoFocus}
       className="font-mono tracking-widest"
       value={value}
@@ -146,7 +151,13 @@ export function MfaEnrollmentFlow({
     <div className="flex flex-col gap-4">
       {error ? <Alert variant="destructive">{error}</Alert> : null}
       {!enrollment ? (
-        error ? null : (
+        error ? (
+          onCancel ? (
+            <Button variant="outline" onClick={onCancel}>
+              {t("login.back")}
+            </Button>
+          ) : null
+        ) : (
           <div className="flex justify-center py-6">
             <Spinner />
           </div>

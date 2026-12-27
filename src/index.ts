@@ -25,6 +25,7 @@ export * from "./auth/AuthContext";
 export * from "./auth/PlatformAdminOnly";
 export * from "./auth/Can";
 export * from "./auth/AuthLayout";
+export * from "./auth/formHelpers";
 export * from "./auth/LoginForm";
 export * from "./auth/AccountSelfServicePages";
 export * from "./auth/OidcCallbackPage";

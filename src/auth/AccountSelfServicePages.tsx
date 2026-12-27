@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, Input, Spinner } from "@metap/ui";
+import { Alert, Button, buttonVariants, Input, Spinner } from "@metap/ui";
 import { useTranslation } from "react-i18next";
 import { formatDateTime } from "../lib/dates";
 import { ApiError } from "../api/client";
 import { useNavigationAdapter } from "../navigation/NavigationContext";
 import { useAuth } from "./AuthContext";
 import { AuthPanel, PasswordInput } from "./AuthLayout";
+import { mayFocusFirst } from "./formHelpers";
 import {
   acceptInvitation,
   cancelWorkspaceDeletion,
@@ -32,6 +33,7 @@ const ERROR_KEYS: Record<string, string> = {
   account_locked: "login.accountLocked",
   account_disabled: "login.accountDisabled",
   no_tenant_access: "login.noTenantAccess",
+  too_many_requests: "login.tooManyRequests",
 };
 
 function useErrorText() {
@@ -97,7 +99,13 @@ export function AcceptInvitePage() {
       </AuthPanel>
     );
   }
-  if (!info) return <Spinner />;
+  if (!info) {
+    return (
+      <AuthPanel title={t("account.acceptLoading")}>
+        <Spinner />
+      </AuthPanel>
+    );
+  }
 
   const tenant = tenantLabel({ tenantId: info.tenantId, name: info.tenantName }, (id) =>
     t("shell.unnamedTenant", { id }),
@@ -202,31 +210,41 @@ export function ForgotPasswordPage() {
     }
   }
 
+  if (sent) {
+    return (
+      <AuthPanel
+        title={t("account.forgotSentTitle")}
+        hint={t("account.forgotSent", { email: email.trim() })}
+      >
+        <Button variant="outline" onClick={() => setSent(false)}>
+          {t("account.forgotAgain")}
+        </Button>
+        <BackToLogin />
+      </AuthPanel>
+    );
+  }
   return (
-    <AuthPanel title={t("account.forgotTitle")} hint={sent ? undefined : t("account.forgotIntro")}>
-      {sent ? (
-        <Alert>{t("account.forgotSent", { email: email.trim() })}</Alert>
-      ) : (
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void handleSubmit();
-          }}
-        >
-          {error ? <Alert variant="destructive">{error}</Alert> : null}
-          <Input
-            label={t("login.email")}
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.currentTarget.value)}
-          />
-          <Button type="submit" loading={submitting} disabled={!email.trim()}>
-            {t("account.forgotSubmit")}
-          </Button>
-        </form>
-      )}
+    <AuthPanel title={t("account.forgotTitle")} hint={t("account.forgotIntro")}>
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void handleSubmit();
+        }}
+      >
+        {error ? <Alert variant="destructive">{error}</Alert> : null}
+        <Input
+          label={t("login.email")}
+          type="email"
+          autoComplete="email"
+          autoFocus={mayFocusFirst()}
+          value={email}
+          onChange={(event) => setEmail(event.currentTarget.value)}
+        />
+        <Button type="submit" loading={submitting} disabled={!email.trim()}>
+          {t("account.forgotSubmit")}
+        </Button>
+      </form>
       <BackToLogin />
     </AuthPanel>
   );
@@ -234,8 +252,11 @@ export function ForgotPasswordPage() {
 
 export function ResetPasswordPage() {
   const { t } = useTranslation();
-  const describe = useErrorText();
+  const nav = useNavigationAdapter();
   const token = useUrlToken();
+  // A link that does not work any more leads nowhere but to a new one.
+  const [dead, setDead] = useState(!token);
+  const describe = useErrorText();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [done, setDone] = useState(false);
@@ -252,50 +273,64 @@ export function ResetPasswordPage() {
       await resetPassword(token, password);
       setDone(true);
     } catch (err) {
+      setDead(err instanceof ApiError && err.code === "reset_token_invalid");
       setError(describe(err));
     } finally {
       setSubmitting(false);
     }
   }
 
+  if (done) {
+    return (
+      <AuthPanel title={t("account.resetDoneTitle")} hint={t("account.resetDone")}>
+        <nav.Link to="/login" className={buttonVariants()}>
+          {t("login.submit")}
+        </nav.Link>
+      </AuthPanel>
+    );
+  }
   return (
     <AuthPanel title={t("account.resetTitle")}>
-      {done ? (
-        <Alert>{t("account.resetDone")}</Alert>
+      {dead ? (
+        <>
+          <Alert variant="destructive">{error}</Alert>
+          <nav.Link to="/forgot-password" className={buttonVariants()}>
+            {t("account.resetNewLink")}
+          </nav.Link>
+        </>
       ) : (
         <>
           {error ? <Alert variant="destructive">{error}</Alert> : null}
-          {token ? (
-            <form
-              className="flex flex-col gap-4"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void handleSubmit();
-              }}
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleSubmit();
+            }}
+          >
+            <PasswordInput
+              label={t("account.newPassword")}
+              autoComplete="new-password"
+              autoFocus={mayFocusFirst()}
+              helperText={t("account.resetPolicyHint")}
+              value={password}
+              onChange={(event) => setPassword(event.currentTarget.value)}
+            />
+            <PasswordInput
+              label={t("account.confirmPassword")}
+              autoComplete="new-password"
+              error={mismatch ? t("account.passwordMismatch") : undefined}
+              value={confirm}
+              onChange={(event) => setConfirm(event.currentTarget.value)}
+            />
+            <Button
+              loading={submitting}
+              disabled={password.length === 0 || confirm !== password}
+              type="submit"
             >
-              <PasswordInput
-                label={t("account.newPassword")}
-                autoComplete="new-password"
-                helperText={t("account.resetPolicyHint")}
-                value={password}
-                onChange={(event) => setPassword(event.currentTarget.value)}
-              />
-              <PasswordInput
-                label={t("account.confirmPassword")}
-                autoComplete="new-password"
-                error={mismatch ? t("account.passwordMismatch") : undefined}
-                value={confirm}
-                onChange={(event) => setConfirm(event.currentTarget.value)}
-              />
-              <Button
-                loading={submitting}
-                disabled={password.length === 0 || confirm !== password}
-                type="submit"
-              >
-                {t("account.resetSubmit")}
-              </Button>
-            </form>
-          ) : null}
+              {t("account.resetSubmit")}
+            </Button>
+          </form>
         </>
       )}
       <BackToLogin />
