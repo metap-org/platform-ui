@@ -13,6 +13,8 @@ Cần metap 1.4.0 (`/admin/sso/connections*`).
   `scope` chỉ hiện và tạo kết nối của một bản ghi (trang mà admin của bản ghi đó mở, ví dụ một account).
 - `WorkspaceAdminPage` nhận `ssoScopes` (cùng dạng `RoleScope` với `roleScopes`): kết nối có thể thuộc một bản ghi.
 - `useSsoConnections`, `useSsoConnectionActions` và kiểu của chúng.
+- `CurrentUser.scopedRoles` (metap sau 1.4.0) và `administersScope(user, scopeType, scopeId)`: người này có phải admin
+  của phạm vi không. Backend cũ không gửi `scopedRoles` thì trả lời là có, server vẫn quyết định.
 
 ### Đổi
 
