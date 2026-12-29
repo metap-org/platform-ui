@@ -45,6 +45,7 @@ Cần `@metap/ui` có bản sửa nút trong `endAdornment`.
 - Không bắt đầu được việc thiết lập xác minh hai bước thì có nút quay lại. Trước đây trang chỉ còn dòng lỗi.
 - Ô mã khôi phục mở bàn phím chữ trên điện thoại. Mã có chữ cái, mà trước đây ô mở bàn phím số.
 - Bị giới hạn số lần thử thì báo bằng ngôn ngữ của trang.
+- Tên thuộc tính dài ở trang bản ghi tự xuống dòng. Trước đây nó đẩy giá trị ra khỏi khung, mỗi chữ một dòng.
 
 ## [0.2.0] - 2026-12-25
 

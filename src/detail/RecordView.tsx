@@ -180,7 +180,7 @@ export function RecordView({
   );
   const property = (key: string, label: string, content: ReactNode) => (
     <div key={key} className="flex items-baseline justify-between gap-4 text-sm">
-      <dt className="shrink-0 text-muted-foreground">{label}</dt>
+      <dt className="max-w-[65%] shrink-0 text-muted-foreground">{label}</dt>
       <dd className="min-w-0 break-words text-right text-foreground">{content}</dd>
     </div>
   );
