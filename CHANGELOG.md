@@ -17,6 +17,7 @@ Phiên bản theo [SemVer](https://semver.org/lang/vi/).
 - "Tiếp tục với Google" ở `LoginForm` khi backend có bật; `GoogleButton` dùng được ở nơi khác. `LoginForm` nhận thêm `next`
   và `companySignIn`.
 - `LoginForm` nói rõ lý do khi một lần đăng nhập qua nơi khác không thành công, và nhận tiếp bước xác minh thứ hai từ đó.
+- Thêm người ở workspace dùng tài khoản chung: chỉ mời, không còn "Đặt mật khẩu ngay".
 - `AcceptInvitePage` ở workspace dùng tài khoản chung: chỉ còn nút đăng nhập, không hỏi mật khẩu.
 
 ## Chưa phát hành

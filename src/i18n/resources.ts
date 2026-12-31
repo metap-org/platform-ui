@@ -930,6 +930,8 @@ const en = {
       error_already_member: "This person is already a member of the tenant.",
       error_weak_password: "Password must be at least 8 characters.",
       sendInvite: "Send invitation",
+      inviteAccountHint:
+        "They get an email with a link (valid 7 days), and join with the account of this address. Who has none makes one.",
       inviteHint:
         "They get an email link to join (valid 7 days). A new person chooses their own password; someone who already has an account confirms with theirs.",
       setPasswordNow: "Set a password now instead of inviting",
@@ -2082,6 +2084,8 @@ const vi = {
       error_already_member: "Người này đã là thành viên của tenant.",
       error_weak_password: "Mật khẩu phải có ít nhất 8 ký tự.",
       sendInvite: "Gửi lời mời",
+      inviteAccountHint:
+        "Họ nhận email có link (dùng được 7 ngày) và tham gia bằng tài khoản của địa chỉ này. Chưa có thì tạo mới.",
       inviteHint:
         "Người được mời nhận link qua email để tham gia (dùng được 7 ngày). Người mới tự đặt mật khẩu; người đã có tài khoản xác nhận bằng mật khẩu của họ.",
       setPasswordNow: "Đặt mật khẩu ngay thay vì gửi lời mời",
