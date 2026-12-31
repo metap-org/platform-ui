@@ -14,11 +14,13 @@ import {
 } from "@metap/ui";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../api/client";
+import { useAuth } from "../auth/AuthContext";
 import { useRoles, useUserAdminActions } from "./userAdminApi";
 import { useActionError, roleOptions, InviteLinkNotice } from "./userAdminShared";
 
 /** Adds someone: by invitation (default — they choose their own password from the emailed link)
- *  or, ticking "set a password now", with a password the admin passes on. */
+ *  or, ticking "set a password now", with a password the admin passes on. Where people sign in at the accounts service,
+ *  a workspace has no passwords and only invites. */
 export function CreateUserDialog({
   open,
   onOpenChange,
@@ -27,6 +29,7 @@ export function CreateUserDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
+  const { accountsUrl } = useAuth();
   const { createUser, inviteUser } = useUserAdminActions();
   const { data: roles } = useRoles();
   const describe = useActionError();
@@ -125,11 +128,13 @@ export function CreateUserDialog({
               onChange={setPicked}
               error={fieldErrors.roles?.[0]}
             />
-            <Checkbox
-              label={t("admin.users.setPasswordNow")}
-              checked={withPassword}
-              onCheckedChange={setWithPassword}
-            />
+            {accountsUrl ? null : (
+              <Checkbox
+                label={t("admin.users.setPasswordNow")}
+                checked={withPassword}
+                onCheckedChange={setWithPassword}
+              />
+            )}
             {withPassword ? (
               <Input
                 label={t("admin.users.password")}
@@ -141,7 +146,9 @@ export function CreateUserDialog({
                 onChange={(event) => setPassword(event.currentTarget.value)}
               />
             ) : (
-              <p className="text-xs text-muted-foreground">{t("admin.users.inviteHint")}</p>
+              <p className="text-xs text-muted-foreground">
+                {t(accountsUrl ? "admin.users.inviteAccountHint" : "admin.users.inviteHint")}
+              </p>
             )}
           </div>
         )}
