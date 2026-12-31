@@ -4,6 +4,23 @@ Phiên bản theo [SemVer](https://semver.org/lang/vi/).
 
 ## Chưa phát hành
 
+Đăng nhập trước rồi chọn workspace. Cần bản metap sau 1.7.0 và `accounts` của tenant-manager; app không dùng thì không phải
+đổi gì.
+
+### Thêm
+
+- `AuthProvider` nhận `accountsUrl`: địa chỉ nơi mọi người đăng nhập trước khi chọn workspace. Có nó thì `LoginForm` tự đưa
+  người dùng tới đó, menu tài khoản có "Đổi workspace", đăng xuất thì đăng xuất cả hai nơi, và các chỗ đổi mật khẩu của
+  workspace không hiện nữa. Xoá workspace thì đăng nhập lại để xác nhận thay cho gõ mật khẩu.
+- Trang cho chính địa chỉ đó: `SignUpPage`, `AcceptInvitePage signingUp`, `WorkspacesPage` (lời mời đứng đầu; chỉ có một
+  workspace thì mở luôn), `NewWorkspacePage`, `MyAccountPage` (mật khẩu, Google, xác minh hai bước, phiên), `SignedOutPage`.
+- "Tiếp tục với Google" ở `LoginForm` khi backend có bật; `GoogleButton` dùng được ở nơi khác. `LoginForm` nhận thêm `next`
+  và `companySignIn`.
+- `LoginForm` nói rõ lý do khi một lần đăng nhập qua nơi khác không thành công, và nhận tiếp bước xác minh thứ hai từ đó.
+- `AcceptInvitePage` ở workspace dùng tài khoản chung: chỉ còn nút đăng nhập, không hỏi mật khẩu.
+
+## Chưa phát hành
+
 Cần metap 1.4.0 (`/admin/sso/connections*`).
 
 ### Thêm

@@ -48,7 +48,15 @@ export type MfaMethod = "totp" | "webauthn" | "recovery";
 
 /** How a session was opened; "" for a session from before it was recorded. */
 export type SignInMethod =
-  "password" | "password_code" | "password_key" | "passkey" | "sso" | "invitation" | "";
+  | "password"
+  | "password_code"
+  | "password_key"
+  | "passkey"
+  | "sso"
+  | "invitation"
+  | "account"
+  | "account_again"
+  | "";
 
 /** What enrolling shows: the secret to type by hand, and the `otpauth://` link the QR encodes. */
 export type MfaEnrollment = { secret: string; otpauthUri: string };

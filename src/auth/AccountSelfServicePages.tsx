@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { formatDateTime } from "../lib/dates";
 import { ApiError } from "../api/client";
 import { useNavigationAdapter } from "../navigation/NavigationContext";
+import { GoTo } from "../accounts/GoTo";
+import { startWith, useSignInWays } from "../accounts/accountsApi";
 import { useAuth } from "./AuthContext";
 import { AuthPanel, PasswordInput } from "./AuthLayout";
 import { mayFocusFirst } from "./formHelpers";
@@ -63,9 +65,15 @@ function BackToLogin() {
   );
 }
 
-export function AcceptInvitePage() {
+export function AcceptInvitePage({
+  signingUp = false,
+}: {
+  /** The link comes from `SignUpPage`: it opens an account and joins nothing. */
+  signingUp?: boolean;
+} = {}) {
   const { t } = useTranslation();
-  const { markAuthenticated } = useAuth();
+  const { markAuthenticated, accountsUrl } = useAuth();
+  const ways = useSignInWays();
   const nav = useNavigationAdapter();
   const describe = useErrorText();
   const token = useUrlToken();
@@ -93,15 +101,20 @@ export function AcceptInvitePage() {
 
   if (loadError) {
     return (
-      <AuthPanel title={t("account.acceptFailedTitle")}>
-        <Alert variant="destructive">{loadError}</Alert>
+      <AuthPanel title={t(signingUp ? "accounts.linkFailed" : "account.acceptFailedTitle")}>
+        <Alert variant="destructive">{signingUp ? t("accounts.linkOld") : loadError}</Alert>
+        {signingUp ? (
+          <nav.Link to="/signup" className={buttonVariants()}>
+            {t("account.resetNewLink")}
+          </nav.Link>
+        ) : null}
         <BackToLogin />
       </AuthPanel>
     );
   }
-  if (!info) {
+  if (!info || (accountsUrl && ways.isLoading)) {
     return (
-      <AuthPanel title={t("account.acceptLoading")}>
+      <AuthPanel title={t(signingUp ? "accounts.signUp" : "account.acceptLoading")}>
         <Spinner />
       </AuthPanel>
     );
@@ -131,11 +144,26 @@ export function AcceptInvitePage() {
 
   return (
     <AuthPanel
-      title={t("account.acceptTitle", { tenant })}
-      hint={t("account.acceptIntro", { tenant, email: info.email })}
+      title={signingUp ? t("accounts.finishTitle") : t("account.acceptTitle", { tenant })}
+      hint={signingUp ? info.email : t("account.acceptIntro", { tenant, email: info.email })}
     >
       {error ? <Alert variant="destructive">{error}</Alert> : null}
-      {info.passwordMode === "provider" ? (
+      {accountsUrl && ways.data?.password === false ? (
+        <>
+          <a href={startWith("accounts")} className={buttonVariants()}>
+            {t("accounts.signInAndJoin")}
+          </a>
+          <p className="text-sm text-muted-foreground">
+            {t("accounts.joinNeedsAccount", { email: info.email })}{" "}
+            <a
+              href={`${accountsUrl}/signup?email=${encodeURIComponent(info.email)}`}
+              className="text-primary hover:underline"
+            >
+              {t("accounts.signUp")}
+            </a>
+          </p>
+        </>
+      ) : info.passwordMode === "provider" ? (
         <Alert>{t("account.error_invitation_needs_sign_in")}</Alert>
       ) : (
         <form
@@ -146,12 +174,17 @@ export function AcceptInvitePage() {
           }}
         >
           <Input
-            label={t("admin.users.displayName")}
+            label={signingUp ? t("accounts.yourName") : t("admin.users.displayName")}
+            autoComplete="name"
             value={displayName}
             onChange={(event) => setDisplayName(event.currentTarget.value)}
           />
           <PasswordInput
-            label={setsPassword ? t("account.newPassword") : t("account.currentPassword")}
+            label={
+              setsPassword
+                ? t(signingUp ? "login.password" : "account.newPassword")
+                : t("account.currentPassword")
+            }
             autoComplete={setsPassword ? "new-password" : "current-password"}
             helperText={
               setsPassword
@@ -178,7 +211,7 @@ export function AcceptInvitePage() {
             disabled={password.length === 0 || tooShort || (setsPassword && confirm !== password)}
             type="submit"
           >
-            {t("account.acceptSubmit", { tenant })}
+            {signingUp ? t("accounts.finishSubmit") : t("account.acceptSubmit", { tenant })}
           </Button>
           <p className="text-xs text-muted-foreground">
             {t("account.expiresAt", { when: formatDateTime(info.expiresAt) })}
@@ -190,6 +223,8 @@ export function AcceptInvitePage() {
 }
 
 export function ForgotPasswordPage() {
+  const { accountsUrl } = useAuth();
+  const { data: ways } = useSignInWays();
   const { t } = useTranslation();
   const describe = useErrorText();
   const [email, setEmail] = useState("");
@@ -210,6 +245,8 @@ export function ForgotPasswordPage() {
     }
   }
 
+  if (accountsUrl && ways?.password === false)
+    return <GoTo url={`${accountsUrl}/forgot-password`} />;
   if (sent) {
     return (
       <AuthPanel

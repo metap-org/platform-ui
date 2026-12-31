@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Alert, Button, buttonVariants, Input, Separator } from "@metap/ui";
+import { Alert, Button, buttonVariants, Input } from "@metap/ui";
 import { useTranslation } from "react-i18next";
 import { apiFetch, ApiError } from "../api/client";
 import { useNavigationAdapter } from "../navigation/NavigationContext";
+import { GoTo, Waiting } from "../accounts/GoTo";
+import { Or } from "../accounts/Or";
+import { GoogleButton } from "../accounts/GoogleButton";
+import { describeSignInProblem, startWith, useSignInWays } from "../accounts/accountsApi";
 import { useAuth } from "./AuthContext";
 import { AuthPanel, PasswordInput } from "./AuthLayout";
 import { mayFocusFirst, useFieldErrors } from "./formHelpers";
@@ -65,23 +69,52 @@ type LoginFormProps = {
   tenantId?: string;
   /** What one signs in to, such as the address of the workspace. */
   hint?: ReactNode;
+  /** A path to go to after a sign-in that leaves this page, such as with Google. */
+  next?: string;
+  /** Offer "Continue with SSO". An accounts service has no company sign-in, its workspaces do. */
+  companySignIn?: boolean;
 };
 
-export function LoginForm({ tenantId, hint }: LoginFormProps = {}) {
+/** What a sign-in through a provider brought back to this page: `?error=`, or in the fragment the second
+ *  step, whose token must not get into a log. */
+function readReturn(): { problem: string | null; step: SecondStep | null } {
+  const problem = new URLSearchParams(window.location.search).get("error");
+  const step = new URLSearchParams(window.location.hash.slice(1));
+  const mfaToken = step.get("mfa");
+  if (mfaToken) {
+    const methods = (step.get("methods") ?? "").split(",").filter(Boolean) as MfaMethod[];
+    return { problem, step: { kind: "code", mfaToken, methods } };
+  }
+  const setup = step.get("setup");
+  return { problem, step: setup ? { kind: "setup", mfaToken: setup } : null };
+}
+
+export function LoginForm({
+  tenantId,
+  hint,
+  next = "/",
+  companySignIn = true,
+}: LoginFormProps = {}) {
   const { t } = useTranslation();
-  const { markAuthenticated } = useAuth();
+  const { markAuthenticated, accountsUrl } = useAuth();
+  const ways = useSignInWays();
+  const [returned] = useState(readReturn);
   const navAdapter = useNavigationAdapter();
   const { errors, formProps } = useFieldErrors();
   const emailField = useRef<HTMLInputElement>(null);
   const passwordField = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    returned.problem ? describeSignInProblem(returned.problem, t) : null,
+  );
   const [submitting, setSubmitting] = useState(false);
   const [oidcEnabled, setOidcEnabled] = useState(false);
-  const [secondStep, setSecondStep] = useState<SecondStep | null>(null);
+  const [secondStep, setSecondStep] = useState<SecondStep | null>(returned.step);
   const [code, setCode] = useState("");
-  const [useRecovery, setUseRecovery] = useState(false);
+  const [useRecovery, setUseRecovery] = useState(
+    returned.step?.kind === "code" && !returned.step.methods.includes("totp"),
+  );
   // The required enrolment: an authenticator app or a security key, and the recovery codes a key brings.
   const [setupChoice, setSetupChoice] = useState<"app" | "key" | null>(null);
   const [setupCodes, setSetupCodes] = useState<string[] | null>(null);
@@ -93,6 +126,18 @@ export function LoginForm({ tenantId, hint }: LoginFormProps = {}) {
   // Where single sign-on starts for the email typed, once looked up (a tenant that enforces SSO
   // refuses the password, and the person needs a way on).
   const [ssoStartUrl, setSsoStartUrl] = useState<string | null>(null);
+
+  // The fragment has the token of the second step, so it does not stay in the address.
+  useEffect(() => {
+    if (!returned.step) return;
+    window.history.replaceState(
+      window.history.state,
+      "",
+      window.location.pathname + window.location.search,
+    );
+  }, [returned]);
+  // Until it is known whether this address has passwords, a workspace shows nothing to type one into.
+  const elsewhere = ways.data ? !ways.data.password : accountsUrl !== undefined;
 
   async function finishSignIn() {
     // Awaited (2026-09-04, `markAuthenticated`'s own doc comment on the `AuthContext` interface)
@@ -214,7 +259,7 @@ export function LoginForm({ tenantId, hint }: LoginFormProps = {}) {
   // passkey button (one WebAuthn request at a time). A ceremony that expired while the page sat
   // idle is started again, a few times at most.
   useEffect(() => {
-    if (secondStep) return;
+    if (secondStep || elsewhere) return;
     let live = true;
     const controller = new AbortController();
     autofillAbort.current = controller;
@@ -250,7 +295,7 @@ export function LoginForm({ tenantId, hint }: LoginFormProps = {}) {
     };
     // `finishSignIn` and `t` are recreated on every render; the arming depends on these only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tenantId, secondStep, autofillRound]);
+  }, [tenantId, secondStep, autofillRound, elsewhere]);
 
   useEffect(() => {
     if (!tenantId) return;
@@ -421,6 +466,35 @@ export function LoginForm({ tenantId, hint }: LoginFormProps = {}) {
     );
   }
 
+  if (elsewhere) {
+    const start = startWith("accounts", next);
+    if (!ways.data && !ways.error) return <Waiting />;
+    // With a problem one stays, or the browser would go round in circles.
+    if (!ways.error && !error) return <GoTo url={start} />;
+    return (
+      <AuthPanel title={t("login.title")} hint={hint}>
+        <Alert variant="destructive">{error ?? t("common.somethingWentWrong")}</Alert>
+        <a href={start} className={buttonVariants()}>
+          {t("accounts.tryAgain")}
+        </a>
+        {accountsUrl ? (
+          <a
+            href={`${accountsUrl}/${returned.problem === "second_factor_needed" ? "account/security" : "?choose=1"}`}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            {t(
+              returned.problem === "second_factor_needed"
+                ? "shell.accountSecurity"
+                : "accounts.otherWorkspaceOrAccount",
+            )}
+          </a>
+        ) : null}
+      </AuthPanel>
+    );
+  }
+
+  const accountsToo = ways.data?.providers.includes("accounts") ?? false;
+  const google = ways.data?.providers.includes("google") ?? false;
   return (
     <AuthPanel title={t("login.title")} hint={hint}>
       {error ? (
@@ -435,6 +509,13 @@ export function LoginForm({ tenantId, hint }: LoginFormProps = {}) {
           ) : null}
         </Alert>
       ) : null}
+      {accountsToo ? (
+        <a href={startWith("accounts", next)} className={buttonVariants()}>
+          {t("accounts.continueWithAccount")}
+        </a>
+      ) : null}
+      <GoogleButton next={next} />
+      {accountsToo || google ? <Or /> : null}
       <form
         {...formProps}
         onSubmit={(event) => void handleSubmit(event)}
@@ -475,11 +556,7 @@ export function LoginForm({ tenantId, hint }: LoginFormProps = {}) {
           {t("account.forgotLink")}
         </navAdapter.Link>
       </form>
-      <div className="flex items-center gap-3">
-        <Separator className="flex-1" />
-        <span className="text-xs text-muted-foreground">{t("login.orDivider")}</span>
-        <Separator className="flex-1" />
-      </div>
+      {!accountsToo && !google && (companySignIn || isWebAuthnSupported()) ? <Or /> : null}
       {isWebAuthnSupported() ? (
         <Button variant="outline" onClick={() => void handlePasskey()} disabled={submitting}>
           {t("login.passkeyButton")}
@@ -492,7 +569,7 @@ export function LoginForm({ tenantId, hint }: LoginFormProps = {}) {
         >
           {t("login.ssoButton")}
         </a>
-      ) : (
+      ) : !companySignIn ? null : (
         // Single sign-on found from the email's domain (roadmap 115 M7): no tenant needed up front.
         <Button variant="outline" disabled={submitting} onClick={() => void handleSsoClick()}>
           {t("login.ssoWithEmail")}

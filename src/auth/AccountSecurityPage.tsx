@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   PageHeader,
   Alert,
@@ -15,9 +15,11 @@ import {
   toast,
 } from "@metap/ui";
 import { useTranslation } from "react-i18next";
+import { GoTo } from "../accounts/GoTo";
 import { ApiErrorMessage } from "../api/ApiErrorMessage";
 import { relativeTime } from "../lib/dates";
 import { DataList, type DataListColumn } from "../list/DataList";
+import { useAuth } from "./AuthContext";
 import { MfaCodeInput, MfaEnrollmentFlow, RecoveryCodesPanel } from "./MfaEnrollment";
 import { SecurityKeysSection } from "./SecurityKeysSection";
 import {
@@ -34,14 +36,23 @@ import {
  * The signed-in person's own security settings (roadmap 115 M3/M4): two-factor authentication
  * (turn on with an authenticator app, new recovery codes, turn off) and the login sessions open
  * on their account across tenants and devices. Mount it on a signed-in route of the app (the
- * shell's account menu links to `accountSecurityPath`, `/account/security` by default).
+ * shell's account menu links to `accountSecurityPath`, `/account/security` by default). In a workspace
+ * of an accounts service (`AuthProvider accountsUrl`) it goes there, where the account is.
  */
-export function AccountSecurityPage() {
+export function AccountSecurityPage({
+  children,
+}: {
+  /** More sections, above the others. */
+  children?: ReactNode;
+} = {}) {
   const { t } = useTranslation();
+  const { accountsUrl } = useAuth();
+  if (accountsUrl) return <GoTo url={`${accountsUrl}/account/security`} />;
   return (
     <div>
       <PageHeader title={t("security.title")} description={t("security.subtitle")} />
       <div className="flex flex-col gap-4">
+        {children}
         <TwoFactorSection />
         <SecurityKeysSection />
         <SessionsSection />
