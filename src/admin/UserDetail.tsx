@@ -16,6 +16,7 @@ import {
 } from "@metap/ui";
 import { useTranslation } from "react-i18next";
 import { ApiErrorMessage } from "../api/ApiErrorMessage";
+import { useAuth } from "../auth/AuthContext";
 import { relativeTime } from "../lib/dates";
 import { useNavigationAdapter } from "../navigation/NavigationContext";
 import { AdminHistory } from "./AdminHistory";
@@ -49,6 +50,7 @@ export function UserDetail({
 }) {
   const { t, i18n } = useTranslation();
   const nav = useNavigationAdapter();
+  const { accountsUrl } = useAuth();
   const { data: user, isLoading, error } = useUser(userId);
   const { data: roles } = useRoles();
   const actions = useUserAdminActions();
@@ -187,11 +189,13 @@ export function UserDetail({
               description={current.sharedIdentity ? t("admin.users.sharedIdentity") : undefined}
             >
               <span className="text-sm">
-                {current.authProvider === "local"
-                  ? current.hasPassword
-                    ? t("admin.users.signInPassword")
-                    : t("admin.users.signInNoPassword")
-                  : t("admin.users.signInSso", { provider: current.authProvider })}
+                {accountsUrl && current.authProvider === "local"
+                  ? t("security.signInMethod.account")
+                  : current.authProvider === "local"
+                    ? current.hasPassword
+                      ? t("admin.users.signInPassword")
+                      : t("admin.users.signInNoPassword")
+                    : t("admin.users.signInSso", { provider: current.authProvider })}
               </span>
             </SettingsRow>
           </SettingsSection>
@@ -283,7 +287,7 @@ export function UserDetail({
               title={t("admin.users.access")}
               description={current.isOwner ? t("admin.users.ownerProtectedHint") : undefined}
             >
-              {canResetPassword ? (
+              {accountsUrl ? null : canResetPassword ? (
                 <SettingsRow
                   label={t("admin.users.resetPassword")}
                   description={t("admin.users.resetPasswordHint")}
@@ -323,7 +327,7 @@ export function UserDetail({
                   description={t("admin.users.sharedIdentityHint")}
                 />
               ) : null}
-              {!current.isOwner && !invited ? (
+              {!accountsUrl && !current.isOwner && !invited ? (
                 <SettingsRow
                   label={t("admin.users.resetMfa")}
                   description={t("admin.users.resetMfaHint")}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   Alert,
   Button,
+  buttonVariants,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -14,6 +15,8 @@ import {
   toast,
 } from "@metap/ui";
 import { useTranslation } from "react-i18next";
+import { startWith } from "../accounts/accountsApi";
+import { ApiError } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import { formatDateTime } from "../lib/dates";
 import { useNavigationAdapter } from "../navigation/NavigationContext";
@@ -41,7 +44,7 @@ export function WorkspaceDeletionSection({ name }: { name: string }) {
 
 function DeletionDialog({ name, onClose }: { name: string; onClose: () => void }) {
   const { t } = useTranslation();
-  const { logout } = useAuth();
+  const { logout, accountsUrl } = useAuth();
   const nav = useNavigationAdapter();
   const [typed, setTyped] = useState("");
   const [password, setPassword] = useState("");
@@ -49,7 +52,9 @@ function DeletionDialog({ name, onClose }: { name: string; onClose: () => void }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<WorkspaceDeletion | null>(null);
-  const ready = typed.trim() === name && password !== "";
+  // The password is at the accounts service, so one signs in there once more.
+  const [again, setAgain] = useState(false);
+  const ready = typed.trim() === name && (password !== "" || accountsUrl !== undefined);
 
   async function submit() {
     setBusy(true);
@@ -57,7 +62,8 @@ function DeletionDialog({ name, onClose }: { name: string; onClose: () => void }
     try {
       setDone(await requestWorkspaceDeletion(typed.trim(), password, code.trim()));
     } catch (err) {
-      setError(errorText(err, t("common.somethingWentWrong")));
+      if (err instanceof ApiError && err.code === "sign_in_again") setAgain(true);
+      else setError(errorText(err, t("common.somethingWentWrong")));
     } finally {
       setBusy(false);
     }
@@ -86,6 +92,18 @@ function DeletionDialog({ name, onClose }: { name: string; onClose: () => void }
         </DialogHeader>
         {done ? (
           <Outcome link={done.cancelLink} />
+        ) : again ? (
+          <Alert className="flex flex-col items-start gap-3">
+            {t("accounts.confirmAgain")}
+            <a
+              href={startWith("accounts", window.location.pathname + window.location.search, {
+                again: true,
+              })}
+              className={buttonVariants({ size: "sm" })}
+            >
+              {t("accounts.signInAgain")}
+            </a>
+          </Alert>
         ) : (
           <form
             id="delete-workspace"
@@ -102,19 +120,23 @@ function DeletionDialog({ name, onClose }: { name: string; onClose: () => void }
               value={typed}
               onChange={(event) => setTyped(event.currentTarget.value)}
             />
-            <Input
-              label={t("account.currentPassword")}
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.currentTarget.value)}
-            />
-            <Input
-              label={t("workspace.deleteCode")}
-              autoComplete="one-time-code"
-              value={code}
-              onChange={(event) => setCode(event.currentTarget.value)}
-            />
+            {accountsUrl ? null : (
+              <>
+                <Input
+                  label={t("account.currentPassword")}
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.currentTarget.value)}
+                />
+                <Input
+                  label={t("workspace.deleteCode")}
+                  autoComplete="one-time-code"
+                  value={code}
+                  onChange={(event) => setCode(event.currentTarget.value)}
+                />
+              </>
+            )}
           </form>
         )}
         <DialogFooter>
@@ -132,7 +154,7 @@ function DeletionDialog({ name, onClose }: { name: string; onClose: () => void }
                 type="submit"
                 form="delete-workspace"
                 loading={busy}
-                disabled={!ready}
+                disabled={!ready || again}
               >
                 {t("workspace.delete")}
               </Button>

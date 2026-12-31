@@ -34,13 +34,29 @@ type AuthContextValue = {
    *  network failure — the caller is about to be treated as logged out either way, and a logout
    *  that couldn't reach the server is not worth blocking on or surfacing as an error. */
   logout: () => Promise<void>;
+  /** Where people sign in before they choose a workspace, such as `https://app.example.com`. Unset for
+   *  an app that signs people in itself. */
+  accountsUrl?: string;
 };
+
+// The browser is on its way to another address. What still runs here must not send it elsewhere.
+let leaving = false;
+export const isLeaving = () => leaving;
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 type MeResponse = { data: unknown };
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({
+  children,
+  accountsUrl,
+}: {
+  children: ReactNode;
+  /** The origin of the accounts service of `tenant-manager`, for an app that is a workspace of it. The
+   *  account menu then leads there, and signing out ends that session too (mount `SignedOutPage` at
+   *  `/signed-out` there). */
+  accountsUrl?: string;
+}) {
   const queryClient = useQueryClient();
 
   // The single source of truth for "am I logged in" — deliberately not gated behind itself (it
@@ -108,13 +124,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await apiFetch("/auth/logout", { method: "POST" }).catch(() => undefined);
+    if (accountsUrl) {
+      // Without this the sign-in page here would find the session there and open the workspace again.
+      leaving = true;
+      window.location.assign(`${accountsUrl}/signed-out`);
+      return new Promise<void>(() => undefined);
+    }
     await queryClient.refetchQueries({ queryKey: ["currentUser"], type: "active" });
     queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== "currentUser" });
-  }, [queryClient]);
+  }, [queryClient, accountsUrl]);
 
   const value = useMemo(
-    () => ({ status, markAuthenticated, logout }),
-    [status, markAuthenticated, logout],
+    () => ({ status, markAuthenticated, logout, accountsUrl }),
+    [status, markAuthenticated, logout, accountsUrl],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
